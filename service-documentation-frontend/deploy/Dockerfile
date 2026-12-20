@@ -1,5 +1,5 @@
 
-FROM node:24-alpine AS build
+FROM node:25-alpine AS build
 
 # VitePress lastUpdated shells out to git; without it the build fails with spawn ENOENT.
 RUN apk add --no-cache git
