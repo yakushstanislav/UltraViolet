@@ -21,7 +21,9 @@ participating, you agree to uphold it.
 
 ### Full stack (Docker)
 
-Requires **Go 1.25+** and Docker. API/scanner images copy host-built
+Requires **Go 1.27+** and Docker. The frontend and docs tooling (local Vite /
+VitePress dev servers, `make docs-build`) needs **Node.js 24** (`.nvmrc`).
+API/scanner images copy host-built
 `linux/amd64` binaries from `service-api/bin/` (`make dev` runs
 `build-linux` first).
 
@@ -53,7 +55,7 @@ Docker and `uv-api` locally.
 
 Before opening a PR:
 
-- [ ] Branch is up to date with `main`
+- [ ] Branch is up to date with `master`
 - [ ] `make lint` passes (Go + frontend)
 - [ ] `make build` succeeds for touched services
 - [ ] If you changed **user-visible or operator-visible behaviour**, documentation
@@ -109,6 +111,8 @@ Do **not** `strings.TrimSpace` request payload fields in handlers — the fronte
 owns normalization.
 
 ## Frontend (`service-frontend`)
+
+Requires Node.js 24 (`.nvmrc` in the repository root).
 
 ```bash
 cd service-frontend

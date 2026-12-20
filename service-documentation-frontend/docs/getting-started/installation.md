@@ -74,9 +74,11 @@ The `*-offline-full.tar.gz` variant adds the CVE catalog seed
 
 ## Development install (source build)
 
-**Extra requirements:** Go 1.25+ on the host (in addition to Docker). The
+**Extra requirements:** Go 1.27+ on the host (in addition to Docker). The
 `uv-api` / `uv-scanner` Dockerfiles copy binaries from
-`service-api/bin/` — they do not compile Go inside the image.
+`service-api/bin/` — they do not compile Go inside the image. The frontend
+and docs images compile inside Docker on Node 24; Node.js 24 (`.nvmrc`) is
+needed on the host only for the local Vite / VitePress dev servers.
 
 ```bash
 git clone https://github.com/<your-fork>/UltraViolet.git

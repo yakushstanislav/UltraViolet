@@ -8,7 +8,7 @@ TCP/UDP scanning · ~100 protocol probes · TLS/JARM fingerprints · CVE matchin
 
 <br/>
 
-[![Go](https://img.shields.io/badge/Go-1.25+-00ADD8?style=flat-square&logo=go&logoColor=white)](service-api/)
+[![Go](https://img.shields.io/badge/Go-1.27+-00ADD8?style=flat-square&logo=go&logoColor=white)](service-api/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](service-frontend/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white)](service-env/)
 [![Docker](https://img.shields.io/badge/Deploy-Docker%20Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](service-env/)
@@ -100,7 +100,7 @@ Backend development rules: [`CLAUDE.md`](CLAUDE.md).
 
 ## 🚀 Quick start
 
-**Requirements:** Go 1.25+, Docker Engine ≥ 24, ~4 GB RAM. Production images target Linux **amd64**.
+**Requirements:** Docker Engine ≥ 24 and ~4 GB RAM. Building from source additionally needs Go 1.27+; the frontend and docs tooling (local Vite / VitePress dev servers) needs Node.js 24 LTS (see `.nvmrc`). Production images target Linux **amd64**.
 
 ### Run from Docker Hub (no source build)
 

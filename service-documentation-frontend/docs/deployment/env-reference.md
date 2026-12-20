@@ -33,7 +33,7 @@ in a more readable form. Update both when you add a variable.
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,…` | uv-api | Comma-separated. Narrow in production. |
 | `VITE_API_URL` | `/api` | frontend build | Build-time only. |
 | `VITE_REALTIME_URL` | `/realtime` | frontend build | Build-time only. |
-| `NODE_IMAGE`, `NGINX_IMAGE` | (defaults) | frontend build | Override base images when GHCR pulls fail. |
+| `NODE_IMAGE`, `NGINX_IMAGE` | `node:24-alpine`, `quay.io/nginx/nginx-unprivileged:1.30-alpine` | frontend build | Base images for the `service-frontend` image build. Override only when one of the registries is unreachable. |
 
 ## Postgres / PgBouncer / Auth
 

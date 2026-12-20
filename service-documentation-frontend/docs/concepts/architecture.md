@@ -10,8 +10,8 @@ container. Every component is stateless except PostgreSQL.
                           │ HTTPS (/, /api, /realtime)
                           ▼
                   ┌───────────────┐
-                  │ service-front │  React 19 SPA, nginx 1.28
-                  │   :3000 → :80 │  serves /, proxies /api → :8080
+                  │ service-front │  React 19 SPA, nginx 1.30 (unprivileged)
+                  │ :3000 → :8080 │  serves /, proxies /api → :8080
                   │               │  proxies /realtime → :8081
                   └──────┬────────┘
                          │
@@ -80,9 +80,10 @@ restart, so a SIGKILL or container restart never leaves a scan stuck.
 
 ### `service-frontend`
 
-React 19 SPA built with Vite 8, served by nginx 1.28 in production. nginx
-proxies `/api` to `uv-api:8080` and `/realtime` to `uv-api:8081`, so the
-browser only ever talks to one origin. The nginx config is rendered at
+React 19 SPA built with Vite 8 on Node 24, served in production by the
+unprivileged nginx 1.30 image (`quay.io/nginx/nginx-unprivileged:1.30-alpine`).
+nginx proxies `/api` to `uv-api:8080` and `/realtime` to `uv-api:8081`, so
+the browser only ever talks to one origin. The nginx config is rendered at
 container start via `envsubst` with `UV_BASE_PATH` — supports both root
 mount and sub-path deployments (`/ultraviolet/`).
 
@@ -103,8 +104,9 @@ Migrations live in `service-api/deploy/migrations/`, applied at boot by
 
 ### `uv-documentation` (optional)
 
-The site you are reading. Static HTML behind nginx, no runtime
-dependencies. Activated with the `docs` Compose profile.
+The site you are reading. VitePress 1.x static HTML behind nginx 1.30
+(`nginx:1.30-alpine`), no runtime dependencies. Activated with the `docs`
+Compose profile.
 
 ## Request paths
 

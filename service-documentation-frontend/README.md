@@ -20,13 +20,19 @@ docs/
 
 ## Local development
 
+Requires Node.js 24 (`.nvmrc` in the repository root).
+
 ```bash
-npm install
+npm ci
 npm run dev             # http://localhost:5173
 ```
 
 VitePress hot-reloads on save. Broken internal links fail the production build
 (see verification below).
+
+VitePress 1.x pins Vite 5, whose **dev server** carries published security
+advisories (`npm audit` reports them). Only static output is shipped, so they
+do not affect the production image — serve the dev server on loopback only.
 
 ## Production build
 
@@ -53,7 +59,7 @@ The documentation site is opt-in through the `docs` profile:
 ```bash
 cd ../service-env
 docker compose --profile docs up -d uv-documentation
-# → http://localhost:3001
+# → http://localhost:3002 (UV_DOCUMENTATION_PORT)
 ```
 
 Without `--profile docs` the rest of the stack is unaffected.
