@@ -45,7 +45,7 @@ services:
 
   pgbouncer:
     # Bitnami images are no longer on Docker Hub; edoburu is small and env-driven.
-    image: edoburu/pgbouncer:v1.25.1-p0
+    image: edoburu/pgbouncer:v1.26.2-p0
     platform: linux/amd64
     restart: unless-stopped
     logging: *default-logging
@@ -373,7 +373,7 @@ services:
           memory: "${UV_DOCUMENTATION_MEMORY_LIMIT:-128m}"
 
   prometheus:
-    image: prom/prometheus:v3.4.0
+    image: prom/prometheus:v3.17.0
     restart: unless-stopped
     logging: *default-logging
     profiles: ["observability"]
@@ -390,7 +390,9 @@ services:
           memory: "${PROMETHEUS_MEMORY_LIMIT:-2g}"
 
   grafana:
-    image: grafana/grafana-oss:12.0.1
+    # grafana/grafana-oss on Docker Hub is no longer updated (stuck at 13.0.2);
+    # grafana/grafana publishes the same OSS image and is the repository Grafana maintains.
+    image: grafana/grafana:13.4.0
     restart: unless-stopped
     logging: *default-logging
     profiles: ["observability"]

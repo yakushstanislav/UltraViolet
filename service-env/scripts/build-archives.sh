@@ -10,7 +10,7 @@ DIST_DIR="${REPO_ROOT}/dist"
 
 UV_REGISTRY="${UV_REGISTRY:-docker.io/styakush}"
 DOCKER_PLATFORM="${DOCKER_PLATFORM:-linux/amd64}"
-PGBOUNCER_IMAGE="${PGBOUNCER_IMAGE:-edoburu/pgbouncer:v1.25.1-p0}"
+PGBOUNCER_IMAGE="${PGBOUNCER_IMAGE:-edoburu/pgbouncer:v1.26.2-p0}"
 CHROMIUM_IMAGE="${CHROMIUM_IMAGE:-chromedp/headless-shell:latest}"
 VERSION="${VERSION:-}"
 
