@@ -12,7 +12,7 @@ DOCS_IMAGE := uv-documentation
 
 install:
 	@echo "Install dependencies..."
-	@npm install --no-audit --no-fund
+	@npm ci --no-audit --no-fund
 	@echo "Done!"
 
 lint: install
