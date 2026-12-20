@@ -37,6 +37,7 @@ func TestSanitizeJSONB_preservesNonJSONPassThrough(t *testing.T) {
 
 	in := []byte(`not json at all`)
 	out := SanitizeJSONB(in)
+
 	if !bytes.Equal(out, in) {
 		t.Fatalf("expected unchanged, got %q", out)
 	}

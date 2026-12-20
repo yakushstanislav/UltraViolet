@@ -18,6 +18,12 @@ import (
 // Channel is the PostgreSQL NOTIFY channel for realtime events.
 const Channel = "uv_event"
 
+// Event types that are scoped to a single scan and matched by ScanID.
+const (
+	eventTypeScanSnapshot = "scan.snapshot"
+	eventTypeScanStats    = "scan.stats"
+)
+
 const (
 	snapshotCoalesceMax   = 50
 	snapshotCoalesceDelay = time.Second
@@ -156,9 +162,9 @@ func (l *Listener) handlePayload(ctx context.Context, raw string) {
 	}
 
 	switch payload.Type {
-	case "scan.snapshot":
+	case eventTypeScanSnapshot:
 		l.coalesceSnapshot(payload)
-	case "scan.stats":
+	case eventTypeScanStats:
 		l.publishStats(ctx, payload)
 	default:
 		l.eventsBus.Publish(Event{
@@ -311,7 +317,7 @@ func (l *Listener) flushSnapshotLocked(scanID uint64, batch *snapshotBatch) {
 	}
 
 	l.eventsBus.Publish(Event{
-		Type:   "scan.snapshot",
+		Type:   eventTypeScanSnapshot,
 		ScanID: scanID,
 		Ts:     time.Now().UTC(),
 		Data:   data,

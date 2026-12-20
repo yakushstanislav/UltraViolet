@@ -25,7 +25,10 @@ import {
 } from '@helpers/recentSearchQueries';
 import { useTableKeyboardNav } from '@/hooks/useTableKeyboardNav';
 
-import { buildSearchParamsFromForm, searchPermalinkFromParams } from './buildSearchParams';
+import {
+  buildSearchParamsFromForm,
+  searchPermalinkFromParams,
+} from './buildSearchParams';
 import { SearchCountriesGlobe } from './SearchCountriesGlobe';
 import { SearchDatePicker } from './SearchDatePicker';
 import { SearchLastSeenPresets } from './SearchLastSeenPresets';
@@ -986,10 +989,7 @@ export function SearchPage() {
                               </span>
                             ) : null}
                             <span>
-                              {[
-                                hit.country_code,
-                                hit.asn ? `AS${hit.asn}` : '',
-                              ]
+                              {[hit.country_code, hit.asn ? `AS${hit.asn}` : '']
                                 .filter(Boolean)
                                 .join(' / ')}
                             </span>
@@ -1038,93 +1038,102 @@ export function SearchPage() {
             )}
           </div>
           <PaginationBarDock>
-          <div className="panel pagination-bar pagination-bar--with-sorts">
-            <span className="pagination-bar-meta">
-              {t('searchPage.paginationComma', {
-                page: currentPage,
-                pages: totalPages,
-                total,
-              })}
-            </span>
-            <div className="segmented-control pagination-bar-sorts" role="group">
-              {(
-                [
-                  { value: '', labelKey: 'searchPage.sortLatest' },
-                  { value: 'last_seen', labelKey: 'searchPage.sortLastSeen' },
-                  { value: 'risk_score', labelKey: 'searchPage.sortRiskShort' },
-                  { value: 'relevance', labelKey: 'searchPage.sortRelevance' },
-                  { value: 'cvss_score', labelKey: 'searchPage.sortCvss' },
-                ] as const
-              ).map(({ value, labelKey }) => (
-                <button
-                  className={
-                    currentSort === value
-                      ? 'secondary segmented-active'
-                      : 'secondary'
-                  }
-                  key={value}
-                  onClick={() => handleSortChange(value)}
-                  type="button"
-                >
-                  {t(labelKey)}
-                </button>
-              ))}
-            </div>
-            <div className="header-actions pagination-bar-controls">
-              <label className="muted-text pagination-bar-limit">
-                {t('searchPage.limit')}:
-                <Select
-                  compact
-                  name="limit"
-                  onChange={(next) => {
-                    const limit = parsePositiveInt(next, 25);
-                    setParams((prev) => {
-                      const params = new URLSearchParams(prev);
-                      params.set('page', '1');
-                      params.set('limit', String(limit));
-                      return params;
-                    });
-                  }}
-                  options={[25, 50, 100].map((value) => ({
-                    label: String(value),
-                    value: String(value),
-                  }))}
-                  value={String(currentLimit)}
-                />
-              </label>
-              <div className="pagination-bar-nav">
-              <button
-                className="secondary"
-                disabled={currentPage <= 1 || loading}
-                onClick={() => {
-                  setParams((prev) => {
-                    const next = new URLSearchParams(prev);
-                    next.set('page', String(currentPage - 1));
-                    return next;
-                  });
-                }}
-                type="button"
+            <div className="panel pagination-bar pagination-bar--with-sorts">
+              <span className="pagination-bar-meta">
+                {t('searchPage.paginationComma', {
+                  page: currentPage,
+                  pages: totalPages,
+                  total,
+                })}
+              </span>
+              <div
+                className="segmented-control pagination-bar-sorts"
+                role="group"
               >
-                {t('common.prev')}
-              </button>
-              <button
-                className="secondary"
-                disabled={currentPage >= totalPages || loading}
-                onClick={() => {
-                  setParams((prev) => {
-                    const next = new URLSearchParams(prev);
-                    next.set('page', String(currentPage + 1));
-                    return next;
-                  });
-                  requestAnimationFrame(() => scrollPaginationAnchor());
-                }}
-                type="button"
-              >
-                {t('common.next')}
-              </button>
+                {(
+                  [
+                    { value: '', labelKey: 'searchPage.sortLatest' },
+                    { value: 'last_seen', labelKey: 'searchPage.sortLastSeen' },
+                    {
+                      value: 'risk_score',
+                      labelKey: 'searchPage.sortRiskShort',
+                    },
+                    {
+                      value: 'relevance',
+                      labelKey: 'searchPage.sortRelevance',
+                    },
+                    { value: 'cvss_score', labelKey: 'searchPage.sortCvss' },
+                  ] as const
+                ).map(({ value, labelKey }) => (
+                  <button
+                    className={
+                      currentSort === value
+                        ? 'secondary segmented-active'
+                        : 'secondary'
+                    }
+                    key={value}
+                    onClick={() => handleSortChange(value)}
+                    type="button"
+                  >
+                    {t(labelKey)}
+                  </button>
+                ))}
+              </div>
+              <div className="header-actions pagination-bar-controls">
+                <label className="muted-text pagination-bar-limit">
+                  {t('searchPage.limit')}:
+                  <Select
+                    compact
+                    name="limit"
+                    onChange={(next) => {
+                      const limit = parsePositiveInt(next, 25);
+                      setParams((prev) => {
+                        const params = new URLSearchParams(prev);
+                        params.set('page', '1');
+                        params.set('limit', String(limit));
+                        return params;
+                      });
+                    }}
+                    options={[25, 50, 100].map((value) => ({
+                      label: String(value),
+                      value: String(value),
+                    }))}
+                    value={String(currentLimit)}
+                  />
+                </label>
+                <div className="pagination-bar-nav">
+                  <button
+                    className="secondary"
+                    disabled={currentPage <= 1 || loading}
+                    onClick={() => {
+                      setParams((prev) => {
+                        const next = new URLSearchParams(prev);
+                        next.set('page', String(currentPage - 1));
+                        return next;
+                      });
+                    }}
+                    type="button"
+                  >
+                    {t('common.prev')}
+                  </button>
+                  <button
+                    className="secondary"
+                    disabled={currentPage >= totalPages || loading}
+                    onClick={() => {
+                      setParams((prev) => {
+                        const next = new URLSearchParams(prev);
+                        next.set('page', String(currentPage + 1));
+                        return next;
+                      });
+                      requestAnimationFrame(() => scrollPaginationAnchor());
+                    }}
+                    type="button"
+                  >
+                    {t('common.next')}
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
           </PaginationBarDock>
         </div>
       </div>

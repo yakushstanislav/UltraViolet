@@ -44,8 +44,8 @@ services:
       args:
         VITE_API_URL: ${VITE_API_URL:-/api}
         VITE_REALTIME_URL: ${VITE_REALTIME_URL:-/realtime}
-        NODE_IMAGE: ${NODE_IMAGE:-node:22-alpine}
-        NGINX_IMAGE: ${NGINX_IMAGE:-ghcr.io/nginxinc/nginx-unprivileged:stable-alpine}
+        NODE_IMAGE: ${NODE_IMAGE:-node:24-alpine}
+        NGINX_IMAGE: ${NGINX_IMAGE:-quay.io/nginx/nginx-unprivileged:1.30-alpine}
 
   uv-documentation:
     pull_policy: build

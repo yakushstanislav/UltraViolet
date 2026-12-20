@@ -23,5 +23,6 @@ export function showActionSuccess(
   messageKey: string,
   opts?: Record<string, string | number>
 ): void {
-  toast.success(i18n.t(messageKey, opts));
+  // i18next 27 typings reject an explicit `undefined` options argument.
+  toast.success(opts ? i18n.t(messageKey, opts) : i18n.t(messageKey));
 }

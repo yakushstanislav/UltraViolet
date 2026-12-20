@@ -13,11 +13,7 @@ export function SheetDragHandle({ onDismiss, disabled }: SheetDragHandleProps) {
   });
 
   return (
-    <div
-      aria-hidden
-      className="uv-sheet-grip"
-      {...handlers}
-    >
+    <div aria-hidden className="uv-sheet-grip" {...handlers}>
       <div className="uv-dialog__handle" />
     </div>
   );

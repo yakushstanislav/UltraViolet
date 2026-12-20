@@ -42,7 +42,11 @@ export function HostRiskExplain({ explain }: HostRiskExplainProps) {
       </div>
 
       {hasStats && (
-        <div className="host-risk-stats" role="group" aria-label={t('risk.explain.title')}>
+        <div
+          className="host-risk-stats"
+          role="group"
+          aria-label={t('risk.explain.title')}
+        >
           {probabilityPct != null && (
             <RiskStatCard
               label={t('risk.explain.stat.probability')}
@@ -94,7 +98,9 @@ export function HostRiskExplain({ explain }: HostRiskExplainProps) {
             {channels.map((channel) => (
               <li className="host-risk-channel-row" key={channel.code}>
                 <div className="host-risk-channel-head">
-                  <span className="host-risk-channel-label">{channel.label}</span>
+                  <span className="host-risk-channel-label">
+                    {channel.label}
+                  </span>
                   <span className="host-risk-channel-p">
                     {Math.round(channel.p * 100)}%
                   </span>
@@ -113,9 +119,7 @@ export function HostRiskExplain({ explain }: HostRiskExplainProps) {
 
       {hasImpacts && (
         <>
-          <p className="host-risk-explain-title">
-            {t('risk.explain.impacts')}
-          </p>
+          <p className="host-risk-explain-title">{t('risk.explain.impacts')}</p>
           <ul className="host-risk-impact-list">
             {impacts.map((impact) => (
               <li className="host-risk-impact-row" key={impact.code}>

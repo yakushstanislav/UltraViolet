@@ -53,7 +53,10 @@ export function pivotStats(data: PivotResponse): {
   return { hostCount, serviceCount };
 }
 
-export function pivotSearchParams(kind: string, value: string): URLSearchParams {
+export function pivotSearchParams(
+  kind: string,
+  value: string
+): URLSearchParams {
   const params = new URLSearchParams();
 
   switch (kind) {
@@ -86,7 +89,11 @@ export function pivotSearchParams(kind: string, value: string): URLSearchParams 
 }
 
 export function pivotNodeLabel(node: PivotNode): string {
-  if (node.kind === 'service' && node.ip !== undefined && node.port !== undefined) {
+  if (
+    node.kind === 'service' &&
+    node.ip !== undefined &&
+    node.port !== undefined
+  ) {
     const ip = hostIPLiteral(node.ip);
 
     if (ip) {

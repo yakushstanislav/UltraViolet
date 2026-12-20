@@ -19,6 +19,9 @@ import (
 
 var sq = squirrel.StatementBuilder.PlaceholderFormat(squirrel.Dollar)
 
+// colScanID is the owning scan of a delta summary or change event row.
+const colScanID = "scan_id"
+
 // ChangeKind names a row in uv_service_change_event.change_type. The empty
 // value means "any kind" (used by callers that aggregate across all kinds).
 type ChangeKind string
@@ -233,10 +236,10 @@ ON CONFLICT (scan_id) DO UPDATE SET
 // GetSummary returns the delta summary row for scanID.
 func (p *PostgreSQL) GetSummary(ctx context.Context, scanID uint64) (*Summary, error) {
 	query, args, err := sq.Select(
-		"scan_id", "previous_scan_id", "new_services", "disappeared_services", "changed_services", "created_at",
+		colScanID, "previous_scan_id", "new_services", "disappeared_services", "changed_services", "created_at",
 	).
 		From("uv_scan_delta_summary").
-		Where(squirrel.Eq{"scan_id": scanID}).
+		Where(squirrel.Eq{colScanID: scanID}).
 		ToSql()
 	if err != nil {
 		return nil, fmt.Errorf("can't build get delta summary query: %w", err)
@@ -333,7 +336,7 @@ func (p *PostgreSQL) GetScanEvents(ctx context.Context, scanID, limit, offset ui
 
 	countQuery, countArgs, err := sq.Select("COUNT(*)").
 		From("uv_service_change_event").
-		Where(squirrel.Eq{"scan_id": scanID}).
+		Where(squirrel.Eq{colScanID: scanID}).
 		ToSql()
 	if err != nil {
 		return nil, 0, fmt.Errorf("can't build count scan events query: %w", err)
@@ -346,11 +349,11 @@ func (p *PostgreSQL) GetScanEvents(ctx context.Context, scanID, limit, offset ui
 	}
 
 	query, args, err := sq.Select(
-		"id", "scan_id", "host_id", "service_id", "previous_scan_id",
+		"id", colScanID, "host_id", "service_id", "previous_scan_id",
 		"change_type", "details", "created_at",
 	).
 		From("uv_service_change_event").
-		Where(squirrel.Eq{"scan_id": scanID}).
+		Where(squirrel.Eq{colScanID: scanID}).
 		OrderBy("id ASC").
 		Limit(limit).
 		Offset(offset).
@@ -478,10 +481,10 @@ func (p *PostgreSQL) BucketedChangesSince(ctx context.Context, since time.Time, 
 // memory.
 func (p *PostgreSQL) StreamChangeEvents(ctx context.Context, scanID uint64, fn func(*ChangeEvent) error) error {
 	query, args, err := sq.Select(
-		"id", "scan_id", "host_id", "service_id", "previous_scan_id", "change_type", "details", "created_at",
+		"id", colScanID, "host_id", "service_id", "previous_scan_id", "change_type", "details", "created_at",
 	).
 		From("uv_service_change_event").
-		Where(squirrel.Eq{"scan_id": scanID}).
+		Where(squirrel.Eq{colScanID: scanID}).
 		OrderBy("id DESC").
 		ToSql()
 	if err != nil {

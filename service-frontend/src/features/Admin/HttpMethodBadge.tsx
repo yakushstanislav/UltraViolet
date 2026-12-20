@@ -17,8 +17,6 @@ export function HttpMethodBadge({ method }: HttpMethodBadgeProps) {
   const variant = KNOWN_METHODS.has(upper) ? upper.toLowerCase() : 'other';
 
   return (
-    <span className={`status http-method http-method-${variant}`}>
-      {upper}
-    </span>
+    <span className={`status http-method http-method-${variant}`}>{upper}</span>
   );
 }

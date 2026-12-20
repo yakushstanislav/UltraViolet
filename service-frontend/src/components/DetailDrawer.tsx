@@ -34,14 +34,19 @@ export function DetailDrawer({
         >
           <header className="detail-drawer-head">
             <div>
-              <Dialog.Title className="detail-drawer-title">{title}</Dialog.Title>
+              <Dialog.Title className="detail-drawer-title">
+                {title}
+              </Dialog.Title>
               {description !== undefined && description !== '' && (
                 <Dialog.Description className="detail-drawer-desc">
                   {description}
                 </Dialog.Description>
               )}
             </div>
-            <Dialog.Close className="dialog-close" aria-label={t('common.close')}>
+            <Dialog.Close
+              className="dialog-close"
+              aria-label={t('common.close')}
+            >
               <X aria-hidden size={16} />
             </Dialog.Close>
           </header>

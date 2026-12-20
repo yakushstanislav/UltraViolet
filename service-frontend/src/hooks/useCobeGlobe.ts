@@ -33,7 +33,10 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function locationToAngles(lat: number, lng: number): { phi: number; theta: number } {
+function locationToAngles(
+  lat: number,
+  lng: number
+): { phi: number; theta: number } {
   return {
     phi: Math.PI + (lng * Math.PI) / 180,
     theta: 0.28 - (lat * Math.PI) / 360,
@@ -202,7 +205,11 @@ export function useCobeGlobe({
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      if (!interactive || !draggingRef.current || pointerIdRef.current !== event.pointerId) {
+      if (
+        !interactive ||
+        !draggingRef.current ||
+        pointerIdRef.current !== event.pointerId
+      ) {
         return;
       }
 

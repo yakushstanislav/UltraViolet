@@ -6,7 +6,10 @@ import { HostHoverCard } from '@components/HostHoverCard';
 import { RealtimePanelBadge } from '@components/RealtimePanelBadge';
 import { UvCardList } from '@components/UvCardList';
 import { formatDate } from '@helpers/format';
-import { hostIPFromScanTarget, hostPathFromScanTarget } from '@helpers/hostPathFromScanTarget';
+import {
+  hostIPFromScanTarget,
+  hostPathFromScanTarget,
+} from '@helpers/hostPathFromScanTarget';
 import { useIsMobile } from '@/hooks/useBreakpoint';
 import type { RecentScannedHost } from '@/types/scans';
 
@@ -15,7 +18,10 @@ type RecentScannedHostsProps = {
   live?: boolean;
 };
 
-export function RecentScannedHosts({ hosts, live = false }: RecentScannedHostsProps) {
+export function RecentScannedHosts({
+  hosts,
+  live = false,
+}: RecentScannedHostsProps) {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
 
@@ -26,7 +32,9 @@ export function RecentScannedHosts({ hosts, live = false }: RecentScannedHostsPr
       <div className="scans-detail-recent-header">
         <h2 className="scans-detail-section-title">
           {t('scanDetail.recentHostsTitle')}
-          {live ? <RealtimePanelBadge labelKey="realtime.panelStreaming" /> : null}
+          {live ? (
+            <RealtimePanelBadge labelKey="realtime.panelStreaming" />
+          ) : null}
         </h2>
         {live && (
           <p className="scans-detail-recent-hint">
@@ -98,32 +106,34 @@ export function RecentScannedHosts({ hosts, live = false }: RecentScannedHostsPr
                 const hostPath = hostPathFromScanTarget(host.ip);
 
                 return (
-                <tr
-                  className={
-                    index === 0 && live ? 'scans-detail-recent-row-latest' : undefined
-                  }
-                  key={`${host.host_id}-${host.scanned_at}`}
-                >
-                  <td>
-                    {hostIP !== null && hostPath !== null ? (
-                      <HostHoverCard ip={hostIP}>
-                        <Link
-                          className="scans-detail-recent-ip"
-                          to={hostPath}
-                        >
-                          {hostIP}
-                        </Link>
-                      </HostHoverCard>
-                    ) : (
-                      <span className="scans-detail-recent-ip cell-mono">
-                        {host.ip}
-                      </span>
-                    )}
-                  </td>
-                  <td className="scans-detail-recent-time">
-                    {formatDate(host.scanned_at)}
-                  </td>
-                </tr>
+                  <tr
+                    className={
+                      index === 0 && live
+                        ? 'scans-detail-recent-row-latest'
+                        : undefined
+                    }
+                    key={`${host.host_id}-${host.scanned_at}`}
+                  >
+                    <td>
+                      {hostIP !== null && hostPath !== null ? (
+                        <HostHoverCard ip={hostIP}>
+                          <Link
+                            className="scans-detail-recent-ip"
+                            to={hostPath}
+                          >
+                            {hostIP}
+                          </Link>
+                        </HostHoverCard>
+                      ) : (
+                        <span className="scans-detail-recent-ip cell-mono">
+                          {host.ip}
+                        </span>
+                      )}
+                    </td>
+                    <td className="scans-detail-recent-time">
+                      {formatDate(host.scanned_at)}
+                    </td>
+                  </tr>
                 );
               })}
             </tbody>

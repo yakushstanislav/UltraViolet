@@ -2,13 +2,13 @@
 
 ## Supported versions
 
-Security fixes are provided for the **latest release tag** and the **`main` branch**.
+Security fixes are provided for the **latest release tag** and the **`master` branch**.
 Older tags are not maintained unless noted in a release advisory.
 
 | Version | Supported |
 |---------|-----------|
 | Latest `v*` release | Yes |
-| `main` | Yes |
+| `master` | Yes |
 | Older tags | No |
 
 ## Reporting a vulnerability

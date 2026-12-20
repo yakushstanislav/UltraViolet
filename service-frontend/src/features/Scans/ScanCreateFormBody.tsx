@@ -7,10 +7,7 @@ import { Tooltip } from '@components/Tooltip';
 import { fieldAria, fieldErrorId } from '@helpers/formField';
 import { SearchableCountrySelect } from '@features/Search/SearchableCountrySelect';
 
-import {
-  SCAN_PORT_PRESET_GROUPS,
-  countPorts,
-} from './portPresets';
+import { SCAN_PORT_PRESET_GROUPS, countPorts } from './portPresets';
 import {
   ENGINE_OPTION_DEFS,
   SLOW_PROFILE_DEFS,
@@ -89,9 +86,7 @@ export function ScanCreateFormBody({ scanForm }: ScanCreateFormBodyProps) {
                     (o) => o.value === targetStrategyWatch
                   );
 
-                  return def !== undefined
-                    ? t(def.descriptionKey)
-                    : '\u00a0';
+                  return def !== undefined ? t(def.descriptionKey) : '\u00a0';
                 })()}
               </p>
             </div>
@@ -141,10 +136,7 @@ export function ScanCreateFormBody({ scanForm }: ScanCreateFormBodyProps) {
                     value={countryField.field.value ?? ''}
                   />
                   {form.formState.errors.country && (
-                    <span
-                      className="field-error"
-                      role="alert"
-                    >
+                    <span className="field-error" role="alert">
                       {form.formState.errors.country.message ??
                         t('scans.validation.countryInvalid')}
                     </span>
@@ -269,9 +261,7 @@ export function ScanCreateFormBody({ scanForm }: ScanCreateFormBodyProps) {
                     (o) => o.value === modeWatch
                   );
 
-                  return def !== undefined
-                    ? t(def.descriptionKey)
-                    : '\u00a0';
+                  return def !== undefined ? t(def.descriptionKey) : '\u00a0';
                 })()}
               </p>
             </div>
@@ -302,9 +292,7 @@ export function ScanCreateFormBody({ scanForm }: ScanCreateFormBodyProps) {
                       (o) => o.value === slowProfileWatch
                     );
 
-                    return def !== undefined
-                      ? t(def.descriptionKey)
-                      : '\u00a0';
+                    return def !== undefined ? t(def.descriptionKey) : '\u00a0';
                   })()}
                 </p>
                 {slowProfileWatch === 'aggressive' && (
@@ -372,10 +360,7 @@ export function ScanCreateFormBody({ scanForm }: ScanCreateFormBodyProps) {
                   onWheel={(event) => event.stopPropagation()}
                 >
                   {SCAN_PORT_PRESET_GROUPS.map((group) => (
-                    <div
-                      className="ports-preset-popover-group"
-                      key={group.id}
-                    >
+                    <div className="ports-preset-popover-group" key={group.id}>
                       <div className="ports-preset-popover-group-label">
                         {t(`scans.portPresets.groups.${group.id}`)}
                       </div>
@@ -517,10 +502,7 @@ export function ScanCreateFormBody({ scanForm }: ScanCreateFormBodyProps) {
                         {...form.register(`portsExpr.${index}.to`, {
                           valueAsNumber: true,
                         })}
-                        {...fieldAria(
-                          `portsExpr-${index}-to`,
-                          Boolean(toErr)
-                        )}
+                        {...fieldAria(`portsExpr-${index}-to`, Boolean(toErr))}
                         max={65535}
                         min={1}
                         type="number"

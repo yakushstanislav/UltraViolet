@@ -75,7 +75,7 @@ func buildCentroidFallbackPoints(
 			share = hostCap
 		}
 
-		for i := 0; i < share; i++ {
+		for i := range share {
 			jlat, jlng := countrycentroid.Jitter(row.lat, row.lng, row.countryCode, i)
 
 			out = append(out, dashboarddto.PointRow{

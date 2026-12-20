@@ -7,7 +7,7 @@ import type { AlertFiredEventData } from '@/types/realtime';
 
 export function showAlertFiredToast(
   data: AlertFiredEventData,
-  t: TFunction,
+  t: TFunction
 ): void {
   const name = data.name || `#${String(data.alert_rule_id)}`;
 
@@ -39,6 +39,6 @@ export function showAlertFiredToast(
     {
       duration: 7000,
       className: 'realtime-toast-host',
-    },
+    }
   );
 }

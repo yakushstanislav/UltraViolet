@@ -29,7 +29,10 @@ export function CountryTargetBadge({
     : null;
 
   const flag = countryCodeToFlagEmoji(country);
-  const display = flag ? `${flag} ${country.toUpperCase()}` : country.toUpperCase();
+  // \u00A0 keeps the flag and the code on one line.
+  const display = flag
+    ? `${flag}\u00A0${country.toUpperCase()}`
+    : country.toUpperCase();
 
   const title = showLimit
     ? t('scansPage.countryBadgeTitleWithLimit', {

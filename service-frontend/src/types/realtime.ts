@@ -1,9 +1,5 @@
 export type RealtimeEventType =
-  | 'scan.status'
-  | 'scan.stats'
-  | 'scan.snapshot'
-  | 'scan.delta'
-  | 'alert.fired';
+  'scan.status' | 'scan.stats' | 'scan.snapshot' | 'scan.delta' | 'alert.fired';
 
 export type RealtimeEvent = {
   type: RealtimeEventType | string;

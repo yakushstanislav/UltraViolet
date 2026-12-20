@@ -16,6 +16,9 @@ import (
 
 var sq = squirrel.StatementBuilder.PlaceholderFormat(squirrel.Dollar)
 
+// colRole is uv_user.role.
+const colRole = "role"
+
 // ErrNotFound signals that user does not exist.
 var ErrNotFound = pgkit.ErrNoRows
 
@@ -66,7 +69,7 @@ func NewPostgreSQL(pool *pgxpool.Pool) *PostgreSQL {
 }
 
 var userColumns = []string{
-	"id", "username", "password_hash", "role", "is_active", "last_login_at", "created_at", "updated_at",
+	"id", "username", "password_hash", colRole, "is_active", "last_login_at", "created_at", "updated_at",
 }
 
 // GetByUsername fetches user by unique username.
@@ -91,7 +94,7 @@ func (p *PostgreSQL) GetByID(ctx context.Context, id uint64) (*User, error) {
 
 // CountByRole returns how many users have the given role.
 func (p *PostgreSQL) CountByRole(ctx context.Context, role string) (uint64, error) {
-	query, args, err := sq.Select("COUNT(*)").From("uv_user").Where(squirrel.Eq{"role": role}).ToSql()
+	query, args, err := sq.Select("COUNT(*)").From("uv_user").Where(squirrel.Eq{colRole: role}).ToSql()
 	if err != nil {
 		return 0, fmt.Errorf("can't build count users by role query: %w", err)
 	}
@@ -119,7 +122,7 @@ func (p *PostgreSQL) List(ctx context.Context, limit, offset uint64, q, role str
 	}
 
 	if role != "" {
-		pred = append(pred, squirrel.Eq{"role": role})
+		pred = append(pred, squirrel.Eq{colRole: role})
 	}
 
 	countQ := sq.Select("COUNT(*)").From("uv_user")
@@ -206,7 +209,7 @@ func (p *PostgreSQL) Create(ctx context.Context, user *User) (uint64, error) {
 	}
 
 	query, args, err := sq.Insert("uv_user").
-		Columns("username", "password_hash", "role", "is_active", "created_at", "updated_at").
+		Columns("username", "password_hash", colRole, "is_active", "created_at", "updated_at").
 		Values(user.Username, user.PasswordHash, user.Role, user.IsActive, user.CreatedAt, user.UpdatedAt).
 		Suffix("RETURNING id").
 		ToSql()
@@ -228,7 +231,7 @@ func (p *PostgreSQL) UpdateRole(ctx context.Context, id uint64, role string) err
 	now := time.Now().UTC()
 
 	query, args, err := sq.Update("uv_user").
-		Set("role", role).
+		Set(colRole, role).
 		Set("updated_at", now).
 		Where(squirrel.Eq{"id": id}).
 		ToSql()
@@ -380,7 +383,7 @@ func lockUserForUpdate(ctx context.Context, tx pgx.Tx, id uint64) (*User, error)
 func ensureNotLastAdminTx(ctx context.Context, tx pgx.Tx) error {
 	lockSQL, lockArgs, err := sq.Select("id").
 		From("uv_user").
-		Where(squirrel.Eq{"role": AdminRole, "is_active": true}).
+		Where(squirrel.Eq{colRole: AdminRole, "is_active": true}).
 		Suffix("FOR UPDATE").
 		ToSql()
 	if err != nil {
@@ -422,7 +425,7 @@ func updateRoleTx(ctx context.Context, tx pgx.Tx, id uint64, role string) error 
 	now := time.Now().UTC()
 
 	query, args, err := sq.Update("uv_user").
-		Set("role", role).
+		Set(colRole, role).
 		Set("updated_at", now).
 		Where(squirrel.Eq{"id": id}).
 		ToSql()

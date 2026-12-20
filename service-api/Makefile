@@ -57,9 +57,11 @@ docker: build-linux
 		-f $(PWD)/deploy/Dockerfile $(PWD) || exit;)
 	@echo "Done!"
 
+# Release images build without the layer cache: "apk upgrade" has to run on
+# every build, otherwise a cached layer pins packages to an earlier build's versions.
 docker-release: build-linux
-	@echo "Build release images $(UV_REGISTRY)/*:$(UV_VERSION)..."
-	@$(foreach cmd,$(CMDS),docker buildx build --platform $(DOCKER_PLATFORM) --load \
+	@echo "Build release images $(UV_REGISTRY)/$(UV_VERSION)..."
+	@$(foreach cmd,$(CMDS),docker buildx build --platform $(DOCKER_PLATFORM) --no-cache --load \
 		--build-arg APP_NAME=$(cmd) \
 		-t $(UV_REGISTRY)/$(cmd):$(UV_VERSION) \
 		$(if $(UV_MINOR_TAG),-t $(UV_REGISTRY)/$(cmd):$(UV_MINOR_TAG),) \

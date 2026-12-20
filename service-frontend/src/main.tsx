@@ -68,7 +68,8 @@ if (!rootEl) {
   throw new Error('#root element not found');
 }
 
-const routerBaseName = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '') || '/';
+const routerBaseName =
+  (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '') || '/';
 
 ReactDOM.createRoot(rootEl).render(
   <React.StrictMode>

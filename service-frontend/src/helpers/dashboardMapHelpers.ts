@@ -26,7 +26,9 @@ const hostMarkerHighlightSize = 0.024;
 const hostMarkerDimSize = 0.009;
 export const hostGlobeLimit = 800;
 
-export function computeDashboardMapTotals(countries: DashboardMapCountryRow[]): {
+export function computeDashboardMapTotals(
+  countries: DashboardMapCountryRow[]
+): {
   countryCount: number;
   hostCount: number;
 } {
@@ -165,7 +167,11 @@ export function buildCountryGlobeMarkers(
 
     markers.push({
       location: [pos.lat, pos.lng],
-      size: isHighlight ? baseSize * 1.45 : highlight ? baseSize * 0.72 : baseSize,
+      size: isHighlight
+        ? baseSize * 1.45
+        : highlight
+          ? baseSize * 0.72
+          : baseSize,
       id: code,
     });
   }
@@ -190,7 +196,8 @@ function jitterCentroid(
   const radius = 0.12 + (index % 9) * 0.07;
   const dlat = radius * Math.cos(angle) * 0.65;
   const dlng =
-    (radius * Math.sin(angle)) / Math.max(0.35, Math.cos((lat * Math.PI) / 180));
+    (radius * Math.sin(angle)) /
+    Math.max(0.35, Math.cos((lat * Math.PI) / 180));
 
   return {
     lat: Math.max(-90, Math.min(90, lat + dlat)),
@@ -237,7 +244,12 @@ export function buildCentroidFallbackPointsFromPlotted(
     }
 
     for (let i = 0; i < share; i += 1) {
-      const { lat, lng } = jitterCentroid(row.lat, row.lng, row.country_code, i);
+      const { lat, lng } = jitterCentroid(
+        row.lat,
+        row.lng,
+        row.country_code,
+        i
+      );
 
       out.push({
         latitude: lat,
@@ -264,7 +276,10 @@ export function resolveGlobeHostPoints(
     };
   }
 
-  const fallback = buildCentroidFallbackPointsFromPlotted(plotted, hostGlobeLimit);
+  const fallback = buildCentroidFallbackPointsFromPlotted(
+    plotted,
+    hostGlobeLimit
+  );
   if (fallback.length > 0) {
     return { points: fallback, source: 'country_centroid' };
   }
@@ -304,7 +319,8 @@ export function buildHostGlobeMarkers(
   for (const point of points) {
     const code = point.country_code?.trim().toUpperCase().slice(0, 2) ?? '';
     const isHighlight = highlight.length === 2 && code === highlight;
-    const isDimmed = highlight.length === 2 && code !== highlight && code.length === 2;
+    const isDimmed =
+      highlight.length === 2 && code !== highlight && code.length === 2;
 
     markers.push({
       location: [point.latitude, point.longitude],

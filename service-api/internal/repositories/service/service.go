@@ -21,6 +21,13 @@ import (
 
 var sq = squirrel.StatementBuilder.PlaceholderFormat(squirrel.Dollar)
 
+// Column names shared by the queries in this package.
+const (
+	colHostID    = "host_id"
+	colPort      = "port"
+	colTransport = "transport"
+)
+
 // ErrNotFound is returned when a service lookup misses.
 var ErrNotFound = pgkit.ErrNoRows
 
@@ -139,7 +146,7 @@ func (p *PostgreSQL) WithTx(tx pgx.Tx) Repository {
 }
 
 var serviceColumns = []string{
-	"id", "host_id", "port", "transport", "protocol", "banner", "banner_hash", "last_seen", "risk_score", "risk_factors",
+	"id", colHostID, colPort, colTransport, "protocol", "banner", "banner_hash", "last_seen", "risk_score", "risk_factors",
 }
 
 // Upsert inserts the service or refreshes its mutable fields. risk_score and
@@ -159,7 +166,7 @@ func (p *PostgreSQL) Upsert(ctx context.Context, service *Service) (uint64, erro
 	port := int32(service.Port)
 
 	query, args, err := sq.Insert("uv_service").
-		Columns("host_id", "port", "transport", "protocol", "banner", "banner_hash", "last_seen").
+		Columns(colHostID, colPort, colTransport, "protocol", "banner", "banner_hash", "last_seen").
 		Values(
 			service.HostID,
 			port,
@@ -192,7 +199,7 @@ RETURNING id`).
 // GetByHostID returns services attached to hostID, paginated by limit/offset,
 // plus the total row count for that host.
 func (p *PostgreSQL) GetByHostID(ctx context.Context, hostID, limit, offset uint64) ([]*Service, uint64, error) {
-	countSQL, countArgs, err := sq.Select("COUNT(*)").From("uv_service").Where(squirrel.Eq{"host_id": hostID}).ToSql()
+	countSQL, countArgs, err := sq.Select("COUNT(*)").From("uv_service").Where(squirrel.Eq{colHostID: hostID}).ToSql()
 	if err != nil {
 		return nil, 0, fmt.Errorf("can't build count host services query: %w", err)
 	}
@@ -210,8 +217,8 @@ func (p *PostgreSQL) GetByHostID(ctx context.Context, hostID, limit, offset uint
 
 	query, args, err := sq.Select(serviceColumns...).
 		From("uv_service").
-		Where(squirrel.Eq{"host_id": hostID}).
-		OrderBy("port").
+		Where(squirrel.Eq{colHostID: hostID}).
+		OrderBy(colPort).
 		Limit(limit).
 		Offset(offset).
 		ToSql()
@@ -250,9 +257,9 @@ func (p *PostgreSQL) HostHasRTSPOnPort(ctx context.Context, hostID uint64, port 
 	query, args, err := sq.Select("COUNT(*)").
 		From("uv_service").
 		Where(squirrel.Eq{
-			"host_id":   hostID,
-			"port":      int32(port),
-			"transport": transport,
+			colHostID:    hostID,
+			colPort:      int32(port),
+			colTransport: transport,
 		}).
 		Where(squirrel.Expr("LOWER(COALESCE(protocol, '')) = ?", "rtsp")).
 		ToSql()
@@ -275,9 +282,9 @@ func (p *PostgreSQL) HostHasONVIFEligiblePort(ctx context.Context, hostID uint64
 	query, args, err := sq.Select("COUNT(*)").
 		From("uv_service").
 		Where(squirrel.Eq{
-			"host_id":   hostID,
-			"port":      int32(port),
-			"transport": TransportTCP,
+			colHostID:    hostID,
+			colPort:      int32(port),
+			colTransport: TransportTCP,
 		}).
 		Where(squirrel.Expr("LOWER(COALESCE(protocol, '')) IN (?, ?, ?)", "http", "https", "onvif")).
 		ToSql()
@@ -296,7 +303,7 @@ func (p *PostgreSQL) HostHasONVIFEligiblePort(ctx context.Context, hostID uint64
 
 // HostIDForService returns the host_id for a service primary key.
 func (p *PostgreSQL) HostIDForService(ctx context.Context, serviceID uint64) (uint64, error) {
-	query, args, err := sq.Select("host_id").
+	query, args, err := sq.Select(colHostID).
 		From("uv_service").
 		Where(squirrel.Eq{"id": serviceID}).
 		ToSql()
@@ -335,9 +342,9 @@ func (p *PostgreSQL) TopPorts(ctx context.Context, limit uint64) ([]PortBucket, 
 		limit = 10
 	}
 
-	query, args, err := sq.Select("port", "COUNT(*)::bigint").
+	query, args, err := sq.Select(colPort, "COUNT(*)::bigint").
 		From("uv_service").
-		GroupBy("port").
+		GroupBy(colPort).
 		OrderBy("COUNT(*) DESC", "port ASC").
 		Limit(limit).
 		ToSql()
@@ -587,10 +594,10 @@ func (p *PostgreSQL) SetRisk(ctx context.Context, serviceID uint64, params RiskP
 // aggregator in dedicated queries so this row stays cheap.
 func (p *PostgreSQL) ListForHostRisk(ctx context.Context, hostID uint64) ([]HostRiskServiceRow, error) {
 	query, args, err := sq.Select(
-		"id", "port", "transport", "protocol", "last_seen", "risk_score", "banner_hash",
+		"id", colPort, colTransport, "protocol", "last_seen", "risk_score", "banner_hash",
 	).
 		From("uv_service").
-		Where(squirrel.Eq{"host_id": hostID}).
+		Where(squirrel.Eq{colHostID: hostID}).
 		OrderBy("port ASC", "id ASC").
 		ToSql()
 	if err != nil {

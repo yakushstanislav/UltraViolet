@@ -1,8 +1,7 @@
 import { apiClient } from '@services/apiClient';
 
 export type ExportSearchCsvError =
-  | { kind: 'auth' }
-  | { kind: 'failed'; cause: unknown };
+  { kind: 'auth' } | { kind: 'failed'; cause: unknown };
 
 /**
  * Streams the current search result set as a CSV file and triggers a browser

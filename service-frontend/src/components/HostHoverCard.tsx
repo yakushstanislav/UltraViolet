@@ -1,11 +1,6 @@
 import * as Popover from '@radix-ui/react-popover';
 import { Activity, Calendar, ExternalLink, Globe } from 'lucide-react';
-import {
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
@@ -55,7 +50,9 @@ type HostHoverCardProps = {
 export function HostHoverCard({ ip, children }: HostHoverCardProps) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [host, setHost] = useState<Host | null>(() => hostCache.get(ip) ?? null);
+  const [host, setHost] = useState<Host | null>(
+    () => hostCache.get(ip) ?? null
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const intentTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -113,7 +110,9 @@ export function HostHoverCard({ ip, children }: HostHoverCardProps) {
 
   useEffect(() => () => cancelIntent(), []);
 
-  const flag = host?.country_code ? countryCodeToFlagEmoji(host.country_code) : '';
+  const flag = host?.country_code
+    ? countryCodeToFlagEmoji(host.country_code)
+    : '';
   const country = host?.country_name ?? host?.country_code ?? '';
   const asnLabel =
     host?.asn !== undefined
@@ -172,9 +171,7 @@ export function HostHoverCard({ ip, children }: HostHoverCardProps) {
           )}
 
           {error && !host && (
-            <p className="host-hover-card-error">
-              {t('hostHoverCard.error')}
-            </p>
+            <p className="host-hover-card-error">{t('hostHoverCard.error')}</p>
           )}
 
           {host && (

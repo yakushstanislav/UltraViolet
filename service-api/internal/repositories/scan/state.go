@@ -41,11 +41,11 @@ func (p *PostgreSQL) Claim(ctx context.Context) (*Scan, error) {
 	selectSQL, selectArgs, err := sq.Select(scanColumns...).
 		From("uv_scan").
 		Where(squirrel.And{
-			squirrel.Eq{"cancel_requested": false},
+			squirrel.Eq{colCancelRequested: false},
 			squirrel.Or{
-				squirrel.Eq{"status": StatusPending},
+				squirrel.Eq{colStatus: StatusPending},
 				squirrel.And{
-					squirrel.Eq{"status": StatusPaused},
+					squirrel.Eq{colStatus: StatusPaused},
 					squirrel.Eq{"auto_resume": true},
 				},
 			},
@@ -71,7 +71,7 @@ func (p *PostgreSQL) Claim(ctx context.Context) (*Scan, error) {
 	resumingFromPause := scanJob.Status == StatusPaused
 
 	update := sq.Update("uv_scan").
-		Set("status", StatusRunning).
+		Set(colStatus, StatusRunning).
 		Set("pause_requested", false).
 		Set("auto_resume", false).
 		Set("error", nil).
@@ -127,7 +127,7 @@ func (p *PostgreSQL) RecoverStaleRunning(ctx context.Context, maxAge time.Durati
 	deadline := now.Add(-maxAge)
 
 	query, args, err := sq.Update("uv_scan").
-		Set("status", StatusPaused).
+		Set(colStatus, StatusPaused).
 		Set("auto_resume", squirrel.Expr("NOT pause_requested")).
 		Set("error", squirrel.Expr(
 			"CASE WHEN pause_requested THEN ? ELSE ? END",
@@ -135,7 +135,7 @@ func (p *PostgreSQL) RecoverStaleRunning(ctx context.Context, maxAge time.Durati
 			PauseReasonInterrupted,
 		)).
 		Set("pause_requested", false).
-		Where(squirrel.Eq{"status": StatusRunning, "cancel_requested": false}).
+		Where(squirrel.Eq{colStatus: StatusRunning, colCancelRequested: false}).
 		Where("started_at IS NOT NULL").
 		Where("started_at < ?", deadline).
 		Where("finished_at IS NULL").
@@ -164,11 +164,11 @@ func (p *PostgreSQL) RecoverStaleRunning(ctx context.Context, maxAge time.Durati
 // Returns the number of scans reclaimed.
 func (p *PostgreSQL) ReclaimAllRunning(ctx context.Context) (uint64, error) {
 	query, args, err := sq.Update("uv_scan").
-		Set("status", StatusPaused).
+		Set(colStatus, StatusPaused).
 		Set("auto_resume", true).
 		Set("error", PauseReasonInterrupted).
 		Set("pause_requested", false).
-		Where(squirrel.Eq{"status": StatusRunning, "cancel_requested": false}).
+		Where(squirrel.Eq{colStatus: StatusRunning, colCancelRequested: false}).
 		Where("finished_at IS NULL").
 		ToSql()
 	if err != nil {
@@ -192,10 +192,10 @@ func (p *PostgreSQL) MarkAbandonedCanceled(ctx context.Context) (uint64, error) 
 	now := time.Now().UTC()
 
 	query, args, err := sq.Update("uv_scan").
-		Set("status", StatusCanceled).
+		Set(colStatus, StatusCanceled).
 		Set("finished_at", squirrel.Expr("COALESCE(finished_at, ?)", now)).
 		Set("error", squirrel.Expr("COALESCE(error, ?)", CancelReasonByUser)).
-		Where(squirrel.Eq{"status": StatusRunning, "cancel_requested": true}).
+		Where(squirrel.Eq{colStatus: StatusRunning, colCancelRequested: true}).
 		ToSql()
 	if err != nil {
 		return 0, fmt.Errorf("can't build mark abandoned canceled query: %w", err)
@@ -227,7 +227,7 @@ func (p *PostgreSQL) RequestCancel(ctx context.Context, id uint64) (Status, erro
 		_ = tx.Rollback(ctx)
 	}()
 
-	lockSQL, lockArgs, err := sq.Select("status").
+	lockSQL, lockArgs, err := sq.Select(colStatus).
 		From("uv_scan").
 		Where(squirrel.Eq{"id": id}).
 		Suffix("FOR UPDATE").
@@ -264,10 +264,10 @@ func cancelIdleScan(ctx context.Context, tx pgx.Tx, id uint64) (Status, error) {
 	now := time.Now().UTC()
 
 	query, args, err := sq.Update("uv_scan").
-		Set("status", StatusCanceled).
+		Set(colStatus, StatusCanceled).
 		Set("finished_at", now).
 		Set("error", squirrel.Expr("COALESCE(error, ?)", CancelReasonByUser)).
-		Set("cancel_requested", true).
+		Set(colCancelRequested, true).
 		Set("pause_requested", false).
 		Where(squirrel.Eq{"id": id}).
 		ToSql()
@@ -290,7 +290,7 @@ func cancelIdleScan(ctx context.Context, tx pgx.Tx, id uint64) (Status, error) {
 // polls IsCancelRequested and stops the pipeline.
 func flagRunningScanCancel(ctx context.Context, tx pgx.Tx, id uint64) (Status, error) {
 	query, args, err := sq.Update("uv_scan").
-		Set("cancel_requested", true).
+		Set(colCancelRequested, true).
 		Where(squirrel.Eq{"id": id}).
 		ToSql()
 	if err != nil {
@@ -310,7 +310,7 @@ func flagRunningScanCancel(ctx context.Context, tx pgx.Tx, id uint64) (Status, e
 
 // IsCancelRequested returns the cancel_requested flag for a scan.
 func (p *PostgreSQL) IsCancelRequested(ctx context.Context, id uint64) (bool, error) {
-	query, args, err := sq.Select("cancel_requested").From("uv_scan").Where(squirrel.Eq{"id": id}).ToSql()
+	query, args, err := sq.Select(colCancelRequested).From("uv_scan").Where(squirrel.Eq{"id": id}).ToSql()
 	if err != nil {
 		return false, fmt.Errorf("can't build is cancel requested query: %w", err)
 	}
@@ -346,7 +346,7 @@ func (p *PostgreSQL) RequestPause(ctx context.Context, id uint64) (Status, error
 		_ = tx.Rollback(ctx)
 	}()
 
-	lockSQL, lockArgs, err := sq.Select("status").
+	lockSQL, lockArgs, err := sq.Select(colStatus).
 		From("uv_scan").
 		Where(squirrel.Eq{"id": id}).
 		Suffix("FOR UPDATE").
@@ -433,7 +433,7 @@ func (p *PostgreSQL) RequestResume(ctx context.Context, id uint64) (Status, erro
 		_ = tx.Rollback(ctx)
 	}()
 
-	lockSQL, lockArgs, err := sq.Select("status", "pause_requested").
+	lockSQL, lockArgs, err := sq.Select(colStatus, "pause_requested").
 		From("uv_scan").
 		Where(squirrel.Eq{"id": id}).
 		Suffix("FOR UPDATE").
@@ -505,7 +505,7 @@ func (p *PostgreSQL) Restart(ctx context.Context, id uint64) (Status, error) {
 		_ = tx.Rollback(ctx)
 	}()
 
-	lockSQL, lockArgs, err := sq.Select("status").
+	lockSQL, lockArgs, err := sq.Select(colStatus).
 		From("uv_scan").
 		Where(squirrel.Eq{"id": id}).
 		Suffix("FOR UPDATE").
@@ -550,13 +550,13 @@ func (p *PostgreSQL) Restart(ctx context.Context, id uint64) (Status, error) {
 	}
 
 	resetSQL, resetArgs, err := sq.Update("uv_scan").
-		Set("status", StatusPending).
+		Set(colStatus, StatusPending).
 		Set("started_at", nil).
 		Set("finished_at", nil).
 		Set("error", nil).
 		Set("stats", []byte("{}")).
 		Set("stats_updated_at", nil).
-		Set("cancel_requested", false).
+		Set(colCancelRequested, false).
 		Set("pause_requested", false).
 		Set("auto_resume", false).
 		Set("progress_cursor", "").
@@ -589,10 +589,10 @@ func (p *PostgreSQL) Restart(ctx context.Context, id uint64) (Status, error) {
 // worker has already lost the race and the operator's decision wins.
 func (p *PostgreSQL) MarkPaused(ctx context.Context, id uint64, reason string, autoResume bool) error {
 	update := sq.Update("uv_scan").
-		Set("status", StatusPaused).
+		Set(colStatus, StatusPaused).
 		Set("pause_requested", false).
 		Set("auto_resume", autoResume).
-		Where(squirrel.Eq{"id": id, "status": StatusRunning, "cancel_requested": false})
+		Where(squirrel.Eq{"id": id, colStatus: StatusRunning, colCancelRequested: false})
 
 	if reason != "" {
 		update = update.Set("error", reason)

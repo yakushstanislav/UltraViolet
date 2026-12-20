@@ -86,6 +86,7 @@ func (s *Service) Map(ctx context.Context) (dashboarddto.MapResponse, error) {
 	}
 
 	pointsSource := dashboarddto.MapPointsSourceGeo
+
 	if len(points) == 0 && len(countries) > 0 {
 		points = buildCentroidFallbackPoints(countries, defaultGlobePointsLimit)
 		if len(points) > 0 {

@@ -4,12 +4,7 @@ export type PortExprItem = {
 };
 
 export type ScanStatus =
-  | 'PENDING'
-  | 'RUNNING'
-  | 'DONE'
-  | 'FAILED'
-  | 'CANCELED'
-  | 'PAUSED';
+  'PENDING' | 'RUNNING' | 'DONE' | 'FAILED' | 'CANCELED' | 'PAUSED';
 
 export type ScanTargetStrategy = 'sequential' | 'random' | 'country';
 

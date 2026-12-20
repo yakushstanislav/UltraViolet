@@ -13,31 +13,34 @@ import (
 	"go.uber.org/zap"
 )
 
+// labelService is the pool role every gauge is tagged with.
+const labelService = "service"
+
 var (
 	openConnections = promauto.NewGaugeVec(prometheus.GaugeOpts{
 		Name: "uv_db_connections_open",
 		Help: "Currently open pgx pool connections by role",
-	}, []string{"service"})
+	}, []string{labelService})
 
 	idleConnections = promauto.NewGaugeVec(prometheus.GaugeOpts{
 		Name: "uv_db_connections_idle",
 		Help: "Currently idle pgx pool connections by role",
-	}, []string{"service"})
+	}, []string{labelService})
 
 	acquiredConnections = promauto.NewGaugeVec(prometheus.GaugeOpts{
 		Name: "uv_db_connections_acquired",
 		Help: "Currently checked-out pgx pool connections by role",
-	}, []string{"service"})
+	}, []string{labelService})
 
 	emptyAcquiresTotal = promauto.NewGaugeVec(prometheus.GaugeOpts{
 		Name: "uv_db_acquire_empty_total",
 		Help: "Cumulative count of acquires that had to wait for a free conn by role",
-	}, []string{"service"})
+	}, []string{labelService})
 
 	maxConnections = promauto.NewGaugeVec(prometheus.GaugeOpts{
 		Name: "uv_db_connections_max",
 		Help: "Configured pgx pool MaxConns by role",
-	}, []string{"service"})
+	}, []string{labelService})
 )
 
 // SampleInterval is how often pool stats are refreshed; pgx counters are

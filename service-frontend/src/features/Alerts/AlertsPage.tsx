@@ -112,7 +112,10 @@ function formatRelative(iso: string | undefined, translate: TFunction): string {
   return formatDate(iso);
 }
 
-function formatRuleQuery(query: SearchQuery | undefined, translate: TFunction): string {
+function formatRuleQuery(
+  query: SearchQuery | undefined,
+  translate: TFunction
+): string {
   if (!query) {
     return translate('common.dash');
   }
@@ -324,7 +327,7 @@ export function AlertsPage() {
 
   const alertDebounceRef = useRef<number | null>(null);
   const [highlightedEventIds, setHighlightedEventIds] = useState<Set<number>>(
-    new Set(),
+    new Set()
   );
   const highlightTimersRef = useRef<Map<number, number>>(new Map());
   const highlightNextRefreshRef = useRef(false);
@@ -583,7 +586,10 @@ export function AlertsPage() {
           value={
             <>
               {kpis.enabled}
-              <span className="alerts-kpi-value-secondary"> / {kpis.total}</span>
+              <span className="alerts-kpi-value-secondary">
+                {' '}
+                / {kpis.total}
+              </span>
             </>
           }
         />
@@ -620,7 +626,11 @@ export function AlertsPage() {
               <p className="panel-subtitle">{t('alerts.rulesSubtitle')}</p>
             </div>
             <div className="saved-search-lib-head-tools">
-              <button disabled={demoMode} onClick={() => setCreateOpen(true)} type="button">
+              <button
+                disabled={demoMode}
+                onClick={() => setCreateOpen(true)}
+                type="button"
+              >
                 <Plus aria-hidden size={16} />
                 {t('alerts.newRule')}
               </button>
@@ -629,7 +639,11 @@ export function AlertsPage() {
           {showEmptyState ? (
             <EmptyState
               action={
-                <button disabled={demoMode} onClick={() => setCreateOpen(true)} type="button">
+                <button
+                  disabled={demoMode}
+                  onClick={() => setCreateOpen(true)}
+                  type="button"
+                >
                   <Plus aria-hidden size={16} />
                   {t('common.create')}
                 </button>
@@ -706,7 +720,9 @@ export function AlertsPage() {
                   <div className="uv-card__body">
                     <code
                       className="table-json-preview"
-                      title={rule.query ? JSON.stringify(rule.query) : undefined}
+                      title={
+                        rule.query ? JSON.stringify(rule.query) : undefined
+                      }
                     >
                       {formatRuleQuery(rule.query, t)}
                     </code>
@@ -746,14 +762,28 @@ export function AlertsPage() {
                   {rulesLoading &&
                     rules.length === 0 &&
                     [
-                      ['long', 'mid', 'short', 'short', 'short', 'mid', 'short'],
+                      [
+                        'long',
+                        'mid',
+                        'short',
+                        'short',
+                        'short',
+                        'mid',
+                        'short',
+                      ],
                       ['mid', 'long', 'short', 'mid', 'short', 'short', 'mid'],
-                      ['short', 'mid', 'long', 'short', 'mid', 'short', 'short'],
+                      [
+                        'short',
+                        'mid',
+                        'long',
+                        'short',
+                        'mid',
+                        'short',
+                        'short',
+                      ],
                     ].map((cells, index) => (
                       <SkeletonRow
-                        cells={
-                          cells as Array<'short' | 'mid' | 'long'>
-                        }
+                        cells={cells as Array<'short' | 'mid' | 'long'>}
                         key={`sk-${index}`}
                       />
                     ))}
@@ -766,9 +796,7 @@ export function AlertsPage() {
                         <code
                           className="table-json-preview"
                           title={
-                            rule.query
-                              ? JSON.stringify(rule.query)
-                              : undefined
+                            rule.query ? JSON.stringify(rule.query) : undefined
                           }
                         >
                           {formatRuleQuery(rule.query, t)}
@@ -900,7 +928,6 @@ export function AlertsPage() {
               loading={eventsLoading}
               renderCard={(event) => {
                 const rule = rules.find((r) => r.id === event.rule_id);
-                const isNew = highlightedEventIds.has(event.id);
                 const full = event.payload
                   ? JSON.stringify(event.payload)
                   : null;
@@ -961,77 +988,78 @@ export function AlertsPage() {
                 </thead>
                 <tbody>
                   {eventsLoading && events.length === 0 && (
-                  <tr>
-                    <td className="table-empty-cell" colSpan={4}>
-                      {t('common.loading')}
-                    </td>
-                  </tr>
-                )}
-                {!eventsLoading && eventsTotal === 0 && (
-                  <tr>
-                    <td className="table-empty-cell" colSpan={4}>
-                      {t('alerts.noEvents')}
-                    </td>
-                  </tr>
-                )}
-                {events.map((event) => {
-                  const rule = rules.find((r) => r.id === event.rule_id);
-
-                  const isNew = highlightedEventIds.has(event.id);
-
-                  return (
-                    <tr
-                      className={
-                        isNew ? 'realtime-table-row-new' : undefined
-                      }
-                      key={event.id}
-                    >
-                      <td title={formatDate(event.created_at)}>
-                        {formatRelative(event.created_at, t)}
-                      </td>
-                      <td>
-                        {rule ? (
-                          <span className="alerts-channel-icon">
-                            <span
-                              aria-hidden
-                              className="alerts-channel-icon-sm"
-                            >
-                              <ChannelIcon channel={rule.channel} size={12} />
-                            </span>
-                            <strong>{rule.name}</strong>
-                          </span>
-                        ) : (
-                          <span className="cell-mono">{event.rule_id}</span>
-                        )}
-                      </td>
-                      <td>{event.hits_count}</td>
-                      <td className="match-cell">
-                        {event.payload ? (
-                          (() => {
-                            const full = JSON.stringify(event.payload);
-                            const preview =
-                              full.length > 160
-                                ? `${full.slice(0, 160)}…`
-                                : full;
-
-                            return (
-                              <code className="table-json-preview" title={full}>
-                                {preview}
-                              </code>
-                            );
-                          })()
-                        ) : (
-                          <code className="table-json-preview">
-                            {t('common.dash')}
-                          </code>
-                        )}
+                    <tr>
+                      <td className="table-empty-cell" colSpan={4}>
+                        {t('common.loading')}
                       </td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                  )}
+                  {!eventsLoading && eventsTotal === 0 && (
+                    <tr>
+                      <td className="table-empty-cell" colSpan={4}>
+                        {t('alerts.noEvents')}
+                      </td>
+                    </tr>
+                  )}
+                  {events.map((event) => {
+                    const rule = rules.find((r) => r.id === event.rule_id);
+
+                    const isNew = highlightedEventIds.has(event.id);
+
+                    return (
+                      <tr
+                        className={isNew ? 'realtime-table-row-new' : undefined}
+                        key={event.id}
+                      >
+                        <td title={formatDate(event.created_at)}>
+                          {formatRelative(event.created_at, t)}
+                        </td>
+                        <td>
+                          {rule ? (
+                            <span className="alerts-channel-icon">
+                              <span
+                                aria-hidden
+                                className="alerts-channel-icon-sm"
+                              >
+                                <ChannelIcon channel={rule.channel} size={12} />
+                              </span>
+                              <strong>{rule.name}</strong>
+                            </span>
+                          ) : (
+                            <span className="cell-mono">{event.rule_id}</span>
+                          )}
+                        </td>
+                        <td>{event.hits_count}</td>
+                        <td className="match-cell">
+                          {event.payload ? (
+                            (() => {
+                              const full = JSON.stringify(event.payload);
+                              const preview =
+                                full.length > 160
+                                  ? `${full.slice(0, 160)}…`
+                                  : full;
+
+                              return (
+                                <code
+                                  className="table-json-preview"
+                                  title={full}
+                                >
+                                  {preview}
+                                </code>
+                              );
+                            })()
+                          ) : (
+                            <code className="table-json-preview">
+                              {t('common.dash')}
+                            </code>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           )}
           {eventsTotal > 0 ? (
             <AlertsSectionPagination

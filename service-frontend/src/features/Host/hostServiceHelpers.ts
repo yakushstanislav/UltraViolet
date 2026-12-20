@@ -55,7 +55,8 @@ export function collectHttpVisitTargets(
     }));
 
   return targets.sort(
-    (left, right) => httpVisitTargetSortKey(left) - httpVisitTargetSortKey(right)
+    (left, right) =>
+      httpVisitTargetSortKey(left) - httpVisitTargetSortKey(right)
   );
 }
 
@@ -97,10 +98,7 @@ function truncateHttpVisitDetail(
 }
 
 export function formatHttpVisitSelectLabel(target: HttpVisitTarget): string {
-  const parts: string[] = [
-    String(target.port),
-    target.scheme.toUpperCase(),
-  ];
+  const parts: string[] = [String(target.port), target.scheme.toUpperCase()];
 
   if (target.statusCode !== undefined) {
     parts.push(String(target.statusCode));

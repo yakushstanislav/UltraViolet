@@ -31,7 +31,9 @@ type StartPoint = {
   startY: number;
 };
 
-export function useSwipeGesture(options: UseSwipeGestureOptions): SwipeHandlers {
+export function useSwipeGesture(
+  options: UseSwipeGestureOptions
+): SwipeHandlers {
   const {
     onSwipeLeft,
     onSwipeRight,

@@ -1,11 +1,5 @@
 export type ScanStatusFilter =
-  | 'all'
-  | 'pending'
-  | 'running'
-  | 'paused'
-  | 'done'
-  | 'failed'
-  | 'canceled';
+  'all' | 'pending' | 'running' | 'paused' | 'done' | 'failed' | 'canceled';
 
 export type ListSortKey = 'id' | 'created_at' | 'status';
 

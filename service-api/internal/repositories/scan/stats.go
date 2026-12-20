@@ -48,7 +48,7 @@ func (p *PostgreSQL) CountStatusTotals(ctx context.Context) (StatusCounts, error
 
 // CountByStatus returns the number of scans in the given status.
 func (p *PostgreSQL) CountByStatus(ctx context.Context, status Status) (uint64, error) {
-	query, args, err := sq.Select("COUNT(*)").From("uv_scan").Where(squirrel.Eq{"status": status}).ToSql()
+	query, args, err := sq.Select("COUNT(*)").From("uv_scan").Where(squirrel.Eq{colStatus: status}).ToSql()
 	if err != nil {
 		return 0, fmt.Errorf("can't build count by status query: %w", err)
 	}
@@ -84,7 +84,7 @@ func (p *PostgreSQL) CountSince(ctx context.Context, since time.Time) (uint64, e
 func (p *PostgreSQL) LastFinishedAt(ctx context.Context) (sql.NullTime, error) {
 	query, args, err := sq.Select("MAX(finished_at)").
 		From("uv_scan").
-		Where(squirrel.Eq{"status": []Status{StatusDone, StatusFailed, StatusCanceled}}).
+		Where(squirrel.Eq{colStatus: []Status{StatusDone, StatusFailed, StatusCanceled}}).
 		Where("finished_at IS NOT NULL").
 		ToSql()
 	if err != nil {
@@ -131,7 +131,7 @@ func (p *PostgreSQL) BucketedCompletedSince(ctx context.Context, since time.Time
 		Column(squirrel.Expr("date_trunc(?, finished_at) AS b", bucket)).
 		Column("COUNT(*)::bigint").
 		From("uv_scan").
-		Where(squirrel.Eq{"status": StatusDone}).
+		Where(squirrel.Eq{colStatus: StatusDone}).
 		Where("finished_at >= ?", since).
 		GroupBy("b").
 		ToSql()
@@ -158,7 +158,7 @@ func (p *PostgreSQL) DurationStats(ctx context.Context) (DurationStats, error) {
 		"COUNT(*)::bigint",
 	).
 		From("uv_scan").
-		Where(squirrel.Eq{"status": StatusDone}).
+		Where(squirrel.Eq{colStatus: StatusDone}).
 		Where("started_at IS NOT NULL").
 		Where("finished_at IS NOT NULL").
 		ToSql()

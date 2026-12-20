@@ -60,7 +60,9 @@ const SERIES: readonly Series[] = [
 const SPARK_W = 120;
 const SPARK_H = 22;
 
-function sparklinePath(values: number[]): { line: string; lastX: number; lastY: number } | null {
+function sparklinePath(
+  values: number[]
+): { line: string; lastX: number; lastY: number } | null {
   if (values.length === 0) {
     return null;
   }

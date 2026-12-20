@@ -50,9 +50,7 @@ export type NavGroup = {
 export const NAV_GROUPS: NavGroup[] = [
   {
     key: 'core',
-    routes: [
-      { to: '/dashboard', labelKey: 'nav.overview', icon: Database },
-    ],
+    routes: [{ to: '/dashboard', labelKey: 'nav.overview', icon: Database }],
   },
   {
     key: 'scan',
@@ -67,17 +65,30 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     key: 'monitor',
     labelKey: 'nav.groupMonitor',
-    routes: [
-      { to: '/alerts', labelKey: 'nav.alerts', icon: Bell },
-    ],
+    routes: [{ to: '/alerts', labelKey: 'nav.alerts', icon: Bell }],
   },
   {
     key: 'admin',
     labelKey: 'nav.groupAdmin',
     routes: [
-      { to: '/risk/policies', labelKey: 'nav.policies', icon: Sliders, role: 'admin' },
-      { to: MANAGE_USERS_PATH, labelKey: 'nav.users', icon: Users, role: 'admin' },
-      { to: MANAGE_AUDIT_PATH, labelKey: 'nav.audit', icon: Shield, role: 'admin' },
+      {
+        to: '/risk/policies',
+        labelKey: 'nav.policies',
+        icon: Sliders,
+        role: 'admin',
+      },
+      {
+        to: MANAGE_USERS_PATH,
+        labelKey: 'nav.users',
+        icon: Users,
+        role: 'admin',
+      },
+      {
+        to: MANAGE_AUDIT_PATH,
+        labelKey: 'nav.audit',
+        icon: Shield,
+        role: 'admin',
+      },
     ],
   },
 ];

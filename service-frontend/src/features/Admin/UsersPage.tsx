@@ -3,7 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { isAxiosError } from 'axios';
 import { Plus, Search, Trash2, Users, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -52,9 +52,7 @@ const ROLE_FILTERS: ReadonlyArray<'all' | AppRole> = [
   'viewer',
 ];
 
-const USERS_TABLE_SKELETON_ROWS: Array<
-  Array<'short' | 'mid' | 'long'>
-> = [
+const USERS_TABLE_SKELETON_ROWS: Array<Array<'short' | 'mid' | 'long'>> = [
   ['long', 'mid', 'short', 'mid', 'short'],
   ['mid', 'mid', 'short', 'long', 'short'],
   ['long', 'mid', 'short', 'mid', 'short'],
@@ -101,6 +99,7 @@ export function UsersPage() {
     resolver: zodResolver(userCreateSchema),
     defaultValues: { username: '', password: '', role: 'viewer' },
   });
+  const createRole = useWatch({ control: createForm.control, name: 'role' });
 
   const resetForm = useForm<ResetPasswordFormValues>({
     resolver: zodResolver(userResetPasswordSchema),
@@ -446,8 +445,7 @@ export function UsersPage() {
               loading={loading}
               renderCard={(user) => {
                 const isActive = user.is_active !== false;
-                const isSelf =
-                  authUserId !== null && user.id === authUserId;
+                const isSelf = authUserId !== null && user.id === authUserId;
                 const canToggle =
                   togglingUserId !== user.id &&
                   (!isActive || canDeactivate(user));
@@ -461,10 +459,7 @@ export function UsersPage() {
                   <>
                     <div className="uv-card__head">
                       <div className="user-cell">
-                        <UserAvatar
-                          role={user.role}
-                          username={user.username}
-                        />
+                        <UserAvatar role={user.role} username={user.username} />
                         <div className="user-cell-name uv-card__title">
                           <strong>{user.username}</strong>
                           {isSelf && (
@@ -488,9 +483,7 @@ export function UsersPage() {
                         })}
                         compact
                         disabled={isSelf}
-                        onChange={(role) =>
-                          void handleRoleChange(user, role)
-                        }
+                        onChange={(role) => void handleRoleChange(user, role)}
                         value={user.role}
                       />
                       <UserStatusPill
@@ -508,9 +501,7 @@ export function UsersPage() {
                     <div className="uv-card__body">
                       <span
                         className={`users-activity-primary${
-                          user.last_login_at
-                            ? ''
-                            : ' users-activity-never'
+                          user.last_login_at ? '' : ' users-activity-never'
                         }`}
                       >
                         {lastSeen}
@@ -850,7 +841,7 @@ export function UsersPage() {
                   onChange={(role) =>
                     createForm.setValue('role', role, { shouldValidate: true })
                   }
-                  value={createForm.watch('role')}
+                  value={createRole}
                 />
               </label>
               <div className="dialog-actions">

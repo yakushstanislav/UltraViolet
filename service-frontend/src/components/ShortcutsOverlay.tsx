@@ -48,7 +48,10 @@ const GROUPS: ShortcutGroup[] = [
   },
 ];
 
-export function ShortcutsOverlay({ open, onOpenChange }: ShortcutsOverlayProps) {
+export function ShortcutsOverlay({
+  open,
+  onOpenChange,
+}: ShortcutsOverlayProps) {
   const { t } = useTranslation();
   const isPhablet = useIsPhablet();
 

@@ -11,28 +11,35 @@ import (
 	"github.com/yakushstanislav/UltraViolet/service-api/internal/http-server/handler/middleware/responsewriter"
 )
 
+// Label names shared by the HTTP request metrics.
+const (
+	labelMethod = "method"
+	labelPath   = "path"
+	labelStatus = "status"
+)
+
 var (
 	requestsTotal = promauto.NewCounterVec(prometheus.CounterOpts{
 		Name: "uv_http_requests_total",
 		Help: "Total number of HTTP requests handled by uv-api.",
-	}, []string{"method", "path", "status"})
+	}, []string{labelMethod, labelPath, labelStatus})
 
 	requestDuration = promauto.NewHistogramVec(prometheus.HistogramOpts{
 		Name:    "uv_http_request_duration_seconds",
 		Help:    "Latency of HTTP requests handled by uv-api.",
 		Buckets: prometheus.DefBuckets,
-	}, []string{"method", "path"})
+	}, []string{labelMethod, labelPath})
 
 	requestInFlight = promauto.NewGaugeVec(prometheus.GaugeOpts{
 		Name: "uv_http_requests_in_flight",
 		Help: "Current number of in-flight HTTP requests handled by uv-api.",
-	}, []string{"method", "path"})
+	}, []string{labelMethod, labelPath})
 
 	responseBytes = promauto.NewHistogramVec(prometheus.HistogramOpts{
 		Name:    "uv_http_response_size_bytes",
 		Help:    "Response body size in bytes for uv-api HTTP responses.",
 		Buckets: prometheus.ExponentialBuckets(128, 2, 10),
-	}, []string{"method", "path"})
+	}, []string{labelMethod, labelPath})
 )
 
 // Middleware records request counters and latency histograms. The mux is

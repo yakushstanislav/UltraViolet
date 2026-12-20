@@ -1,4 +1,9 @@
-import type { PortExprItem, ScanMode, ScanTargetStrategy, SlowProfile } from '@/types/scans';
+import type {
+  PortExprItem,
+  ScanMode,
+  ScanTargetStrategy,
+  SlowProfile,
+} from '@/types/scans';
 
 export type ScanSchedule = {
   id: number;

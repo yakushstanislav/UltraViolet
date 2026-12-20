@@ -16,6 +16,9 @@ import (
 
 var sq = squirrel.StatementBuilder.PlaceholderFormat(squirrel.Dollar)
 
+// colTokenHash is uv_refresh_token.token_hash, the lookup key of every read.
+const colTokenHash = "token_hash"
+
 // ErrNotFound signals that refresh token does not exist.
 var ErrNotFound = pgkit.ErrNoRows
 
@@ -49,7 +52,7 @@ func NewPostgreSQL(pool *pgxpool.Pool) *PostgreSQL {
 	return &PostgreSQL{pool: pool}
 }
 
-var tokenColumns = []string{"id", "user_id", "token_hash", "expires_at", "revoked_at", "created_at"}
+var tokenColumns = []string{"id", "user_id", colTokenHash, "expires_at", "revoked_at", "created_at"}
 
 // Create inserts refresh token row.
 func (p *PostgreSQL) Create(ctx context.Context, token *RefreshToken) (uint64, error) {
@@ -58,7 +61,7 @@ func (p *PostgreSQL) Create(ctx context.Context, token *RefreshToken) (uint64, e
 	}
 
 	query, args, err := sq.Insert("uv_refresh_token").
-		Columns("user_id", "token_hash", "expires_at", "revoked_at", "created_at").
+		Columns("user_id", colTokenHash, "expires_at", "revoked_at", "created_at").
 		Values(token.UserID, token.TokenHash, token.ExpiresAt.UTC(), token.RevokedAt, token.CreatedAt.UTC()).
 		Suffix("RETURNING id").
 		ToSql()
@@ -81,7 +84,7 @@ func (p *PostgreSQL) GetActiveByHash(ctx context.Context, tokenHash string) (*Re
 
 	query, args, err := sq.Select(tokenColumns...).
 		From("uv_refresh_token").
-		Where(squirrel.Eq{"token_hash": tokenHash}).
+		Where(squirrel.Eq{colTokenHash: tokenHash}).
 		Where("revoked_at IS NULL").
 		Where("expires_at > ?", now).
 		ToSql()
@@ -100,7 +103,7 @@ func (p *PostgreSQL) ConsumeByHash(ctx context.Context, tokenHash string) (*Refr
 
 	query, args, err := sq.Update("uv_refresh_token").
 		Set("revoked_at", now).
-		Where(squirrel.Eq{"token_hash": tokenHash}).
+		Where(squirrel.Eq{colTokenHash: tokenHash}).
 		Where("revoked_at IS NULL").
 		Where("expires_at > ?", now).
 		Suffix("RETURNING id, user_id, token_hash, expires_at, revoked_at, created_at").
@@ -129,7 +132,7 @@ func (p *PostgreSQL) RotateByHash(ctx context.Context, oldHash string, replaceme
 
 	consumeSQL, consumeArgs, err := sq.Update("uv_refresh_token").
 		Set("revoked_at", now).
-		Where(squirrel.Eq{"token_hash": oldHash}).
+		Where(squirrel.Eq{colTokenHash: oldHash}).
 		Where("revoked_at IS NULL").
 		Where("expires_at > ?", now).
 		Suffix("RETURNING id, user_id, token_hash, expires_at, revoked_at, created_at").
@@ -148,7 +151,7 @@ func (p *PostgreSQL) RotateByHash(ctx context.Context, oldHash string, replaceme
 	}
 
 	insertSQL, insertArgs, err := sq.Insert("uv_refresh_token").
-		Columns("user_id", "token_hash", "expires_at", "revoked_at", "created_at").
+		Columns("user_id", colTokenHash, "expires_at", "revoked_at", "created_at").
 		Values(replacement.UserID, replacement.TokenHash, replacement.ExpiresAt.UTC(), replacement.RevokedAt, replacement.CreatedAt.UTC()).
 		Suffix("RETURNING id").
 		ToSql()

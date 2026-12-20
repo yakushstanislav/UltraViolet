@@ -142,7 +142,7 @@ verify_offline_images_linux_amd64() {
 
 	local refs=(
 		postgres:16-alpine
-		edoburu/pgbouncer:v1.25.1-p0
+		edoburu/pgbouncer:v1.26.2-p0
 		chromedp/headless-shell:latest
 		"${uv_registry}/uv-api:${uv_version}"
 		"${uv_registry}/uv-scanner:${uv_version}"

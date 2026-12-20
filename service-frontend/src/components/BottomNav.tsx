@@ -63,8 +63,14 @@ export function BottomNav({ role }: BottomNavProps) {
             onClick={() => setMoreOpen(true)}
             type="button"
           >
-            <MoreHorizontal aria-hidden className="uv-bottomnav__icon" size={20} />
-            <span className="uv-bottomnav__label">{t('shell.navMoreShort')}</span>
+            <MoreHorizontal
+              aria-hidden
+              className="uv-bottomnav__icon"
+              size={20}
+            />
+            <span className="uv-bottomnav__label">
+              {t('shell.navMoreShort')}
+            </span>
           </button>
         )}
       </nav>

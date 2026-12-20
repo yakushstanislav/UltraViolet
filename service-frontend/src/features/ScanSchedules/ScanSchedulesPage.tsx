@@ -233,11 +233,7 @@ export function ScanSchedulesPage() {
                           type="button"
                         >
                           {runningId === item.id ? (
-                            <Loader2
-                              aria-hidden
-                              className="spin"
-                              size={14}
-                            />
+                            <Loader2 aria-hidden className="spin" size={14} />
                           ) : (
                             <Play aria-hidden size={14} />
                           )}
@@ -284,142 +280,144 @@ export function ScanSchedulesPage() {
                     <tr>
                       <td className="table-empty-cell" colSpan={6}>
                         <EmptyState
-                        action={
-                          canManage ? (
-                            <button
-                              disabled={demoMode}
-                              onClick={() => setCreateOpen(true)}
-                              type="button"
-                            >
-                              <Plus aria-hidden size={16} />
-                              {t('scanSchedules.newSchedule')}
-                            </button>
-                          ) : undefined
-                        }
-                        hint={t('scanSchedules.emptyHint')}
-                        icon={<CalendarClock size={28} />}
-                        title={t('scanSchedules.emptyTitle')}
-                      />
-                    </td>
-                  </tr>
-                )}
-                {items.map((item) => (
-                  <tr key={item.id}>
-                    <td>
-                      <strong>{item.name}</strong>
-                    </td>
-                    <td>{item.target || '—'}</td>
-                    <td>
-                      {formatScanScheduleInterval(item.interval_seconds, t)}
-                    </td>
-                    <td>{formatDate(item.next_run_at)}</td>
-                    <td>
-                      {canManage ? (
-                        <button
-                          className="secondary"
-                          disabled={demoMode}
-                          onClick={() => void toggleEnabled(item)}
-                          type="button"
-                        >
-                          {item.enabled
-                            ? t('scanSchedules.enabledOn')
-                            : t('scanSchedules.enabledOff')}
-                        </button>
-                      ) : item.enabled ? (
-                        t('scanSchedules.enabledOn')
-                      ) : (
-                        t('scanSchedules.enabledOff')
-                      )}
-                    </td>
-                    <td className="saved-search-actions-cell">
-                      <div className="header-actions saved-search-actions">
-                        {item.last_scan_id ? (
-                          <Link
+                          action={
+                            canManage ? (
+                              <button
+                                disabled={demoMode}
+                                onClick={() => setCreateOpen(true)}
+                                type="button"
+                              >
+                                <Plus aria-hidden size={16} />
+                                {t('scanSchedules.newSchedule')}
+                              </button>
+                            ) : undefined
+                          }
+                          hint={t('scanSchedules.emptyHint')}
+                          icon={<CalendarClock size={28} />}
+                          title={t('scanSchedules.emptyTitle')}
+                        />
+                      </td>
+                    </tr>
+                  )}
+                  {items.map((item) => (
+                    <tr key={item.id}>
+                      <td>
+                        <strong>{item.name}</strong>
+                      </td>
+                      <td>{item.target || '—'}</td>
+                      <td>
+                        {formatScanScheduleInterval(item.interval_seconds, t)}
+                      </td>
+                      <td>{formatDate(item.next_run_at)}</td>
+                      <td>
+                        {canManage ? (
+                          <button
                             className="secondary"
-                            to={`/scans/${item.last_scan_id}`}
+                            disabled={demoMode}
+                            onClick={() => void toggleEnabled(item)}
+                            type="button"
                           >
-                            #{item.last_scan_id}
-                          </Link>
-                        ) : null}
-                        {canManage && (
-                          <>
-                            <button
-                              className="saved-search-run"
-                              disabled={runningId === item.id || demoMode}
-                              onClick={() => void handleRun(item.id)}
-                              type="button"
+                            {item.enabled
+                              ? t('scanSchedules.enabledOn')
+                              : t('scanSchedules.enabledOff')}
+                          </button>
+                        ) : item.enabled ? (
+                          t('scanSchedules.enabledOn')
+                        ) : (
+                          t('scanSchedules.enabledOff')
+                        )}
+                      </td>
+                      <td className="saved-search-actions-cell">
+                        <div className="header-actions saved-search-actions">
+                          {item.last_scan_id ? (
+                            <Link
+                              className="secondary"
+                              to={`/scans/${item.last_scan_id}`}
                             >
-                              {runningId === item.id ? (
-                                <Loader2
-                                  aria-hidden
-                                  className="spin"
-                                  size={14}
-                                />
-                              ) : (
-                                <Play aria-hidden size={14} />
-                              )}
-                              {t('scanSchedules.runNow')}
-                            </button>
-                            <Popover.Root
-                              onOpenChange={(open) => {
-                                setConfirmDeleteId(open ? item.id : null);
-                              }}
-                              open={confirmDeleteId === item.id}
-                            >
-                              <Tooltip label={t('common.delete')}>
-                                <Popover.Trigger asChild>
-                                  <button
-                                    className="ghost saved-search-delete"
-                                    disabled={demoMode}
-                                    type="button"
+                              #{item.last_scan_id}
+                            </Link>
+                          ) : null}
+                          {canManage && (
+                            <>
+                              <button
+                                className="saved-search-run"
+                                disabled={runningId === item.id || demoMode}
+                                onClick={() => void handleRun(item.id)}
+                                type="button"
+                              >
+                                {runningId === item.id ? (
+                                  <Loader2
+                                    aria-hidden
+                                    className="spin"
+                                    size={14}
+                                  />
+                                ) : (
+                                  <Play aria-hidden size={14} />
+                                )}
+                                {t('scanSchedules.runNow')}
+                              </button>
+                              <Popover.Root
+                                onOpenChange={(open) => {
+                                  setConfirmDeleteId(open ? item.id : null);
+                                }}
+                                open={confirmDeleteId === item.id}
+                              >
+                                <Tooltip label={t('common.delete')}>
+                                  <Popover.Trigger asChild>
+                                    <button
+                                      className="ghost saved-search-delete"
+                                      disabled={demoMode}
+                                      type="button"
+                                    >
+                                      <Trash2 aria-hidden size={14} />
+                                    </button>
+                                  </Popover.Trigger>
+                                </Tooltip>
+                                <Popover.Portal>
+                                  <Popover.Content
+                                    align="end"
+                                    className="saved-search-delete-popover"
+                                    side="bottom"
+                                    sideOffset={6}
                                   >
-                                    <Trash2 aria-hidden size={14} />
-                                  </button>
-                                </Popover.Trigger>
-                              </Tooltip>
-                              <Popover.Portal>
-                                <Popover.Content
-                                  align="end"
-                                  className="saved-search-delete-popover"
-                                  side="bottom"
-                                  sideOffset={6}
-                                >
-                                  <div className="saved-search-delete-popover-inner">
-                                    <p className="saved-search-delete-popover-title">
-                                      {t('scanSchedules.deleteConfirm', {
-                                        name: item.name,
-                                      })}
-                                    </p>
-                                    <div className="saved-search-delete-popover-actions">
-                                      <Popover.Close asChild>
+                                    <div className="saved-search-delete-popover-inner">
+                                      <p className="saved-search-delete-popover-title">
+                                        {t('scanSchedules.deleteConfirm', {
+                                          name: item.name,
+                                        })}
+                                      </p>
+                                      <div className="saved-search-delete-popover-actions">
+                                        <Popover.Close asChild>
+                                          <button
+                                            className="secondary"
+                                            type="button"
+                                          >
+                                            {t('common.cancel')}
+                                          </button>
+                                        </Popover.Close>
                                         <button
-                                          className="secondary"
+                                          className="danger"
+                                          onClick={() =>
+                                            void commitDelete(item.id)
+                                          }
                                           type="button"
                                         >
-                                          {t('common.cancel')}
+                                          {t('common.delete')}
                                         </button>
-                                      </Popover.Close>
-                                      <button
-                                        className="danger"
-                                        onClick={() => void commitDelete(item.id)}
-                                        type="button"
-                                      >
-                                        {t('common.delete')}
-                                      </button>
+                                      </div>
                                     </div>
-                                  </div>
-                                </Popover.Content>
-                              </Popover.Portal>
-                            </Popover.Root>
-                          </>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                                  </Popover.Content>
+                                </Popover.Portal>
+                              </Popover.Root>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
 

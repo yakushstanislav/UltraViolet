@@ -7,7 +7,11 @@ type ProbabilityBarProps = {
   ariaLabel?: string;
 };
 
-export function ProbabilityBar({ value, percent, ariaLabel }: ProbabilityBarProps) {
+export function ProbabilityBar({
+  value,
+  percent,
+  ariaLabel,
+}: ProbabilityBarProps) {
   const pct = clampPercent(percent === true ? value : value * 100);
 
   return (

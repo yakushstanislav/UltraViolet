@@ -108,7 +108,7 @@ func (s *subscriber) matches(e Event) bool {
 	}
 
 	switch e.Type {
-	case "scan.stats", "scan.snapshot":
+	case eventTypeScanStats, eventTypeScanSnapshot:
 		return s.scanID != 0 && e.ScanID == s.scanID
 	case "alert.fired":
 		return true

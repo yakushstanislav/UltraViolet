@@ -79,7 +79,9 @@ export function HostDnsTable({ records, loading = false }: HostDnsTableProps) {
                   </span>
                 </td>
                 <td>
-                  <span className="text-muted">{formatDate(r.captured_at)}</span>
+                  <span className="text-muted">
+                    {formatDate(r.captured_at)}
+                  </span>
                 </td>
               </tr>
             ))}

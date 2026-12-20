@@ -427,8 +427,10 @@ html[data-theme='dark'] button.topbar-overflow-menu__item--danger {
   color: var(--text);
 }
 
-html[data-theme='light'] button.topbar-overflow-menu__item--danger:hover:not(:disabled),
-html[data-theme='dark'] button.topbar-overflow-menu__item--danger:hover:not(:disabled) {
+html[data-theme='light']
+  button.topbar-overflow-menu__item--danger:hover:not(:disabled),
+html[data-theme='dark']
+  button.topbar-overflow-menu__item--danger:hover:not(:disabled) {
   background: color-mix(in srgb, var(--danger) 8%, var(--surface));
   border-color: color-mix(in srgb, var(--danger) 22%, transparent);
   color: var(--danger);
@@ -527,7 +529,6 @@ html[data-theme='dark']
     justify-content: center;
     width: 100%;
   }
-
 }
 
 /*
@@ -771,9 +772,9 @@ html[data-theme='dark']
  * touching every Dialog.Content callsite.
  */
 @media (max-width: 640px) {
-  .dialog:not(.command-palette):not(.shortcuts-overlay):not(.nav-more-sheet):not(
-      .breadcrumb-sheet
-    ) {
+  .dialog:not(.command-palette):not(.shortcuts-overlay):not(
+      .nav-more-sheet
+    ):not(.breadcrumb-sheet) {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
     border-top-left-radius: 16px;
@@ -1180,7 +1181,8 @@ html[data-theme='dark'] button.uv-mobile-tabs__tab:hover:not(:disabled) {
 
 html[data-theme='light'] button.uv-mobile-tabs__tab--active,
 html[data-theme='dark'] button.uv-mobile-tabs__tab--active,
-html[data-theme='light'] button.uv-mobile-tabs__tab--active:hover:not(:disabled),
+html[data-theme='light']
+  button.uv-mobile-tabs__tab--active:hover:not(:disabled),
 html[data-theme='dark'] button.uv-mobile-tabs__tab--active:hover:not(:disabled),
 html[data-theme='light'] button.uv-mobile-tabs__tab--active:focus-visible,
 html[data-theme='dark'] button.uv-mobile-tabs__tab--active:focus-visible {
@@ -1840,7 +1842,9 @@ html[data-theme='dark'] button.uv-mobile-tabs__tab--active:focus-visible {
 }
 
 @media (max-width: 480px) {
-  .pagination-bar-scope .pagination-bar .header-actions:not(.pagination-bar-controls) {
+  .pagination-bar-scope
+    .pagination-bar
+    .header-actions:not(.pagination-bar-controls) {
     gap: 6px;
   }
 }
@@ -2094,7 +2098,10 @@ html[data-theme='dark'] button.uv-mobile-tabs__tab--active:focus-visible {
     width: auto;
   }
 
-  .pagination-bar-scope .pagination-bar-limit .uv-select--compact button.uv-select-trigger {
+  .pagination-bar-scope
+    .pagination-bar-limit
+    .uv-select--compact
+    button.uv-select-trigger {
     font-size: 14px;
     line-height: 1.3;
     min-height: var(--touch-target);
@@ -2127,11 +2134,16 @@ html[data-theme='dark'] button.uv-mobile-tabs__tab--active:focus-visible {
     width: 100%;
   }
 
-  .pagination-bar-scope .pagination-bar--with-sorts .pagination-bar-sorts::-webkit-scrollbar {
+  .pagination-bar-scope
+    .pagination-bar--with-sorts
+    .pagination-bar-sorts::-webkit-scrollbar {
     display: none;
   }
 
-  .pagination-bar-scope .pagination-bar--with-sorts .pagination-bar-sorts button {
+  .pagination-bar-scope
+    .pagination-bar--with-sorts
+    .pagination-bar-sorts
+    button {
     flex: 0 0 auto;
     min-height: var(--touch-target);
     white-space: nowrap;

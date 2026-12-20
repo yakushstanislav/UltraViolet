@@ -17,7 +17,7 @@ type PaginationBarDockProps = {
 function resolveAlignTarget(
   dock: HTMLElement,
   alignRef?: RefObject<HTMLElement | null>,
-  alignToScope?: boolean,
+  alignToScope?: boolean
 ): HTMLElement {
   if (alignRef?.current) {
     return alignRef.current;

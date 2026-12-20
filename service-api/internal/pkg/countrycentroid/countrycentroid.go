@@ -43,7 +43,7 @@ func NormalizeCode(raw string) string {
 }
 
 // Lookup returns reference coordinates for a country code.
-func Lookup(countryCode string) (lat float64, lng float64, ok bool) {
+func Lookup(countryCode string) (lat, lng float64, ok bool) {
 	code := NormalizeCode(countryCode)
 	if code == "" {
 		return 0, 0, false
@@ -62,7 +62,7 @@ func Jitter(lat, lng float64, countryCode string, index int) (float64, float64) 
 	code := NormalizeCode(countryCode)
 	seed := uint32(0)
 
-	for i := 0; i < len(code); i++ {
+	for i := range len(code) {
 		seed = seed*31 + uint32(code[i])
 	}
 

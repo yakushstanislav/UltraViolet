@@ -1,17 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import {
-  Activity,
-  Plus,
-  Search,
-  StopCircle,
-  X,
-} from 'lucide-react';
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { Activity, Plus, Search, StopCircle, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ConfirmDialog } from '@components/ConfirmDialog';
@@ -447,13 +436,19 @@ export function ScansPage() {
         {isMobile ? (
           <UvCardList
             activeId={activeId}
-            cardClassName={(scan) => (selectedIds.has(scan.id) ? 'row-selected' : '')}
+            cardClassName={(scan) =>
+              selectedIds.has(scan.id) ? 'row-selected' : ''
+            }
             empty={
               items.length === 0 ? (
                 <EmptyState
                   action={
                     canCreate ? (
-                      <button disabled={demoMode} onClick={() => setOpen(true)} type="button">
+                      <button
+                        disabled={demoMode}
+                        onClick={() => setOpen(true)}
+                        type="button"
+                      >
                         <Plus aria-hidden size={16} />
                         {t('scansPage.newScan')}
                       </button>
@@ -473,8 +468,7 @@ export function ScansPage() {
             onToggleSelect={toggleRowSelect}
             renderCard={(scan, ctx) => {
               const errCount = toNonNegativeCount(scan.stats?.errors);
-              const doneWithErrors =
-                scan.status === 'DONE' && errCount > 0;
+              const doneWithErrors = scan.status === 'DONE' && errCount > 0;
               const hostPath = scan.cidr
                 ? hostPathFromScanTarget(scan.cidr)
                 : null;
@@ -556,188 +550,196 @@ export function ScansPage() {
             selectedIds={selectedIds}
           />
         ) : (
-        <table className="scans-table">
-          <thead>
-            <tr>
-              <th className="uv-table-select-col">
-                <input
-                  aria-label={t('scansPage.selectAll')}
-                  checked={allFilteredSelected}
-                  disabled={filteredItems.length === 0}
-                  onChange={toggleAllVisible}
-                  ref={(el) => {
-                    if (el) {
-                      el.indeterminate = someFilteredSelected;
-                    }
-                  }}
-                  type="checkbox"
-                />
-              </th>
-              <SortableHeader
-                activeSortKey={listSortKey}
-                ariaLabel={t('scansPage.sortById')}
-                label={t('columns.id')}
-                onSort={(key) => setListSort(key as ListSortKey)}
-                order={listOrder}
-                sortButtonClassName="scans-table-sort-btn"
-                sortKey="id"
-              />
-              <th>{t('columns.name')}</th>
-              <SortableHeader
-                activeSortKey={listSortKey}
-                ariaLabel={t('scansPage.sortByStatus')}
-                label={t('columns.status')}
-                onSort={(key) => setListSort(key as ListSortKey)}
-                order={listOrder}
-                sortButtonClassName="scans-table-sort-btn"
-                sortKey="status"
-              />
-              <th>{t('columns.ip')}</th>
-              <th>{t('columns.mode')}</th>
-              <th>{t('columns.ports')}</th>
-              <SortableHeader
-                activeSortKey={listSortKey}
-                ariaLabel={t('scansPage.sortByCreated')}
-                label={t('columns.created')}
-                onSort={(key) => setListSort(key as ListSortKey)}
-                order={listOrder}
-                sortButtonClassName="scans-table-sort-btn"
-                sortKey="created_at"
-              />
-            </tr>
-          </thead>
-          <tbody>
-            {loading &&
-              SCAN_TABLE_SKELETON_ROWS.map((cells, index) => (
-                <SkeletonRow
-                  cells={['short', ...cells] as typeof cells}
-                  key={`sk-${index}`}
-                />
-              ))}
-            {!loading &&
-              filteredItems.map((scan) => {
-                const errCount = toNonNegativeCount(scan.stats?.errors);
-                const doneWithErrors = scan.status === 'DONE' && errCount > 0;
-                const hostPath = scan.cidr
-                  ? hostPathFromScanTarget(scan.cidr)
-                  : null;
-                const isActive = activeId === scan.id;
-                const isSelected = selectedIds.has(scan.id);
-
-                return (
-                  <tr
-                    className={[
-                      'scan-row-clickable',
-                      isActive ? 'row-active' : '',
-                      isSelected ? 'row-selected' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    key={scan.id}
-                    onClick={() => navigate(`/scans/${scan.id}`)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        navigate(`/scans/${scan.id}`);
+          <table className="scans-table">
+            <thead>
+              <tr>
+                <th className="uv-table-select-col">
+                  <input
+                    aria-label={t('scansPage.selectAll')}
+                    checked={allFilteredSelected}
+                    disabled={filteredItems.length === 0}
+                    onChange={toggleAllVisible}
+                    ref={(el) => {
+                      if (el) {
+                        el.indeterminate = someFilteredSelected;
                       }
                     }}
-                  >
-                    <td
-                      className="uv-table-select-col"
-                      onClick={(event) => event.stopPropagation()}
-                    >
-                      <input
-                        aria-label={t('scansPage.selectRow', { id: scan.id })}
-                        checked={isSelected}
-                        onChange={() => toggleRowSelect(scan.id)}
-                        type="checkbox"
-                      />
-                    </td>
-                    <td className="cell-mono">{scan.id}</td>
-                    <td>{scan.name || t('scansPage.defaultScanName')}</td>
-                    <td>
-                      <div className="scan-status-cell">
-                        <ScanStatusBadge
-                          doneWithErrors={doneWithErrors}
-                          flashed={flashedScanIds.includes(scan.id)}
-                          status={scan.status}
-                        />
-                        {scan.status === 'RUNNING' && scan.cancel_requested && (
-                          <span
-                            className="muted-text scan-cancel-pending"
-                            title={t('scansPage.stopPendingTitle')}
-                          >
-                            {t('scansPage.stopping')}
-                          </span>
-                        )}
-                        {scan.status === 'RUNNING' && scan.pause_requested && (
-                          <span
-                            className="muted-text scan-cancel-pending"
-                            title={t('scansPage.pausePendingTitle')}
-                          >
-                            {t('scansPage.pausing')}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="cell-mono">
-                      {scan.target_strategy === 'random' ? (
-                        <RandomTargetBadge hostLimit={scan.host_limit} />
-                      ) : scan.target_strategy === 'country' ? (
-                        <CountryTargetBadge
-                          country={scan.country ?? ''}
-                          hostLimit={scan.host_limit}
-                        />
-                      ) : hostPath ? (
-                        <Link
-                          onClick={(event) => event.stopPropagation()}
-                          to={hostPath}
-                        >
-                          {scan.cidr}
-                        </Link>
-                      ) : (
-                        scan.cidr
-                      )}
-                    </td>
-                    <td>
-                      {formatScanMode(
-                        scan.mode,
-                        scan.target_strategy,
-                        scan.slow_profile
-                      )}
-                    </td>
-                    <td>{formatPortsExpr(scan.ports_expr)}</td>
-                    <td className="cell-mono">{formatDate(scan.created_at)}</td>
-                  </tr>
-                );
-              })}
-            {!loading && filteredItems.length === 0 && (
-              <tr>
-                <td className="table-empty-cell" colSpan={8}>
-                  {items.length === 0 ? (
-                    <EmptyState
-                      action={
-                        canCreate ? (
-                          <button disabled={demoMode} onClick={() => setOpen(true)} type="button">
-                            <Plus aria-hidden size={16} />
-                            {t('scansPage.newScan')}
-                          </button>
-                        ) : undefined
-                      }
-                      hint={t('emptyState.scans.hint')}
-                      icon={<Activity size={28} />}
-                      title={t('emptyState.scans.title')}
-                    />
-                  ) : (
-                    t('scansPage.emptyNoMatch')
-                  )}
-                </td>
+                    type="checkbox"
+                  />
+                </th>
+                <SortableHeader
+                  activeSortKey={listSortKey}
+                  ariaLabel={t('scansPage.sortById')}
+                  label={t('columns.id')}
+                  onSort={(key) => setListSort(key as ListSortKey)}
+                  order={listOrder}
+                  sortButtonClassName="scans-table-sort-btn"
+                  sortKey="id"
+                />
+                <th>{t('columns.name')}</th>
+                <SortableHeader
+                  activeSortKey={listSortKey}
+                  ariaLabel={t('scansPage.sortByStatus')}
+                  label={t('columns.status')}
+                  onSort={(key) => setListSort(key as ListSortKey)}
+                  order={listOrder}
+                  sortButtonClassName="scans-table-sort-btn"
+                  sortKey="status"
+                />
+                <th>{t('columns.ip')}</th>
+                <th>{t('columns.mode')}</th>
+                <th>{t('columns.ports')}</th>
+                <SortableHeader
+                  activeSortKey={listSortKey}
+                  ariaLabel={t('scansPage.sortByCreated')}
+                  label={t('columns.created')}
+                  onSort={(key) => setListSort(key as ListSortKey)}
+                  order={listOrder}
+                  sortButtonClassName="scans-table-sort-btn"
+                  sortKey="created_at"
+                />
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {loading &&
+                SCAN_TABLE_SKELETON_ROWS.map((cells, index) => (
+                  <SkeletonRow
+                    cells={['short', ...cells] as typeof cells}
+                    key={`sk-${index}`}
+                  />
+                ))}
+              {!loading &&
+                filteredItems.map((scan) => {
+                  const errCount = toNonNegativeCount(scan.stats?.errors);
+                  const doneWithErrors = scan.status === 'DONE' && errCount > 0;
+                  const hostPath = scan.cidr
+                    ? hostPathFromScanTarget(scan.cidr)
+                    : null;
+                  const isActive = activeId === scan.id;
+                  const isSelected = selectedIds.has(scan.id);
+
+                  return (
+                    <tr
+                      className={[
+                        'scan-row-clickable',
+                        isActive ? 'row-active' : '',
+                        isSelected ? 'row-selected' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      key={scan.id}
+                      onClick={() => navigate(`/scans/${scan.id}`)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          navigate(`/scans/${scan.id}`);
+                        }
+                      }}
+                    >
+                      <td
+                        className="uv-table-select-col"
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        <input
+                          aria-label={t('scansPage.selectRow', { id: scan.id })}
+                          checked={isSelected}
+                          onChange={() => toggleRowSelect(scan.id)}
+                          type="checkbox"
+                        />
+                      </td>
+                      <td className="cell-mono">{scan.id}</td>
+                      <td>{scan.name || t('scansPage.defaultScanName')}</td>
+                      <td>
+                        <div className="scan-status-cell">
+                          <ScanStatusBadge
+                            doneWithErrors={doneWithErrors}
+                            flashed={flashedScanIds.includes(scan.id)}
+                            status={scan.status}
+                          />
+                          {scan.status === 'RUNNING' &&
+                            scan.cancel_requested && (
+                              <span
+                                className="muted-text scan-cancel-pending"
+                                title={t('scansPage.stopPendingTitle')}
+                              >
+                                {t('scansPage.stopping')}
+                              </span>
+                            )}
+                          {scan.status === 'RUNNING' &&
+                            scan.pause_requested && (
+                              <span
+                                className="muted-text scan-cancel-pending"
+                                title={t('scansPage.pausePendingTitle')}
+                              >
+                                {t('scansPage.pausing')}
+                              </span>
+                            )}
+                        </div>
+                      </td>
+                      <td className="cell-mono">
+                        {scan.target_strategy === 'random' ? (
+                          <RandomTargetBadge hostLimit={scan.host_limit} />
+                        ) : scan.target_strategy === 'country' ? (
+                          <CountryTargetBadge
+                            country={scan.country ?? ''}
+                            hostLimit={scan.host_limit}
+                          />
+                        ) : hostPath ? (
+                          <Link
+                            onClick={(event) => event.stopPropagation()}
+                            to={hostPath}
+                          >
+                            {scan.cidr}
+                          </Link>
+                        ) : (
+                          scan.cidr
+                        )}
+                      </td>
+                      <td>
+                        {formatScanMode(
+                          scan.mode,
+                          scan.target_strategy,
+                          scan.slow_profile
+                        )}
+                      </td>
+                      <td>{formatPortsExpr(scan.ports_expr)}</td>
+                      <td className="cell-mono">
+                        {formatDate(scan.created_at)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              {!loading && filteredItems.length === 0 && (
+                <tr>
+                  <td className="table-empty-cell" colSpan={8}>
+                    {items.length === 0 ? (
+                      <EmptyState
+                        action={
+                          canCreate ? (
+                            <button
+                              disabled={demoMode}
+                              onClick={() => setOpen(true)}
+                              type="button"
+                            >
+                              <Plus aria-hidden size={16} />
+                              {t('scansPage.newScan')}
+                            </button>
+                          ) : undefined
+                        }
+                        hint={t('emptyState.scans.hint')}
+                        icon={<Activity size={28} />}
+                        title={t('emptyState.scans.title')}
+                      />
+                    ) : (
+                      t('scansPage.emptyNoMatch')
+                    )}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         )}
       </div>
       {selectedIds.size > 0 && (
@@ -755,9 +757,7 @@ export function ScansPage() {
             </button>
             <button
               className="danger"
-              disabled={
-                cancellableSelectedIds.length === 0 || bulkSubmitting
-              }
+              disabled={cancellableSelectedIds.length === 0 || bulkSubmitting}
               onClick={() => setBulkCancelOpen(true)}
               type="button"
             >
@@ -788,70 +788,70 @@ export function ScansPage() {
       />
 
       <PaginationBarDock alignToScope>
-      <div className="panel pagination-bar">
-        <span className="pagination-bar-meta">
-          {t('scansPage.pagination', {
-            page,
-            pages: Math.max(1, Math.ceil(total / limit)),
-            total,
-          })}
-        </span>
-        <div className="header-actions pagination-bar-controls">
-          <label className="muted-text pagination-bar-limit">
-            {t('scansPage.limitLabel')}
-            <Select
-              compact
-              onChange={(next) => {
-                const nextLimit = parsePositiveInt(next, 25);
-                setParams((prev) => {
-                  const params = new URLSearchParams(prev);
-                  params.set('page', '1');
-                  params.set('limit', String(nextLimit));
-                  return params;
-                });
-              }}
-              options={[25, 50, 100].map((value) => ({
-                label: String(value),
-                value: String(value),
-              }))}
-              value={String(limitFromParams)}
-            />
-          </label>
-          <div className="pagination-bar-nav">
-            <button
-              className="secondary"
-              disabled={page <= 1 || busy}
-              onClick={() => {
-                setParams((prev) => {
-                  const next = new URLSearchParams(prev);
-                  next.set('page', String(pageFromParams - 1));
-                  next.set('limit', String(limitFromParams));
-                  return next;
-                });
-              }}
-              type="button"
-            >
-              {t('common.prev')}
-            </button>
-            <button
-              className="secondary"
-              disabled={page >= Math.max(1, Math.ceil(total / limit)) || busy}
-              onClick={() => {
-                setParams((prev) => {
-                  const next = new URLSearchParams(prev);
-                  next.set('page', String(pageFromParams + 1));
-                  next.set('limit', String(limitFromParams));
-                  return next;
-                });
-                requestAnimationFrame(() => scrollPaginationAnchor());
-              }}
-              type="button"
-            >
-              {t('common.next')}
-            </button>
+        <div className="panel pagination-bar">
+          <span className="pagination-bar-meta">
+            {t('scansPage.pagination', {
+              page,
+              pages: Math.max(1, Math.ceil(total / limit)),
+              total,
+            })}
+          </span>
+          <div className="header-actions pagination-bar-controls">
+            <label className="muted-text pagination-bar-limit">
+              {t('scansPage.limitLabel')}
+              <Select
+                compact
+                onChange={(next) => {
+                  const nextLimit = parsePositiveInt(next, 25);
+                  setParams((prev) => {
+                    const params = new URLSearchParams(prev);
+                    params.set('page', '1');
+                    params.set('limit', String(nextLimit));
+                    return params;
+                  });
+                }}
+                options={[25, 50, 100].map((value) => ({
+                  label: String(value),
+                  value: String(value),
+                }))}
+                value={String(limitFromParams)}
+              />
+            </label>
+            <div className="pagination-bar-nav">
+              <button
+                className="secondary"
+                disabled={page <= 1 || busy}
+                onClick={() => {
+                  setParams((prev) => {
+                    const next = new URLSearchParams(prev);
+                    next.set('page', String(pageFromParams - 1));
+                    next.set('limit', String(limitFromParams));
+                    return next;
+                  });
+                }}
+                type="button"
+              >
+                {t('common.prev')}
+              </button>
+              <button
+                className="secondary"
+                disabled={page >= Math.max(1, Math.ceil(total / limit)) || busy}
+                onClick={() => {
+                  setParams((prev) => {
+                    const next = new URLSearchParams(prev);
+                    next.set('page', String(pageFromParams + 1));
+                    next.set('limit', String(limitFromParams));
+                    return next;
+                  });
+                  requestAnimationFrame(() => scrollPaginationAnchor());
+                }}
+                type="button"
+              >
+                {t('common.next')}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
       </PaginationBarDock>
     </section>
   );

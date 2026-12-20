@@ -19,6 +19,9 @@ import (
 
 var sq = squirrel.StatementBuilder.PlaceholderFormat(squirrel.Dollar)
 
+// colServiceID is the service a uv_http_screenshot row belongs to.
+const colServiceID = "service_id"
+
 const (
 	// JobStatusPending marks a job that is waiting to be claimed by a worker.
 	JobStatusPending = "pending"
@@ -93,7 +96,7 @@ func (p *PostgreSQL) Upsert(ctx context.Context, screenshot *Screenshot) error {
 
 	query, args, err := sq.Insert("uv_http_screenshot").
 		Columns(
-			"service_id", "body_sha256", "thumbnail",
+			colServiceID, "body_sha256", "thumbnail",
 			"thumbnail_width", "thumbnail_height",
 			"render_ms", "captured_at",
 		).
@@ -128,12 +131,12 @@ func (p *PostgreSQL) Upsert(ctx context.Context, screenshot *Screenshot) error {
 // Get returns the persisted thumbnail for one service, or pgkit.ErrNoRows.
 func (p *PostgreSQL) Get(ctx context.Context, serviceID uint64) (*Screenshot, error) {
 	query, args, err := sq.Select(
-		"service_id", "body_sha256", "thumbnail",
+		colServiceID, "body_sha256", "thumbnail",
 		"thumbnail_width", "thumbnail_height",
 		"render_ms", "captured_at",
 	).
 		From("uv_http_screenshot").
-		Where(squirrel.Eq{"service_id": serviceID}).
+		Where(squirrel.Eq{colServiceID: serviceID}).
 		ToSql()
 	if err != nil {
 		return nil, fmt.Errorf("can't build get HTTP screenshot query: %w", err)
@@ -206,7 +209,7 @@ func (p *PostgreSQL) HasScreenshotByServiceIDs(ctx context.Context, serviceIDs [
 		return out, nil
 	}
 
-	query, args, err := sq.Select("service_id").
+	query, args, err := sq.Select(colServiceID).
 		From("uv_http_screenshot").
 		Where("service_id = ANY(?)", serviceIDs).
 		ToSql()
@@ -344,7 +347,7 @@ func (p *PostgreSQL) MarkFailed(ctx context.Context, serviceID uint64, message s
 		Set("status", status).
 		Set("last_error", message).
 		Set("updated_at", time.Now().UTC()).
-		Where(squirrel.Eq{"service_id": serviceID}).
+		Where(squirrel.Eq{colServiceID: serviceID}).
 		ToSql()
 	if err != nil {
 		return fmt.Errorf("can't build mark-failed query: %w", err)
@@ -365,7 +368,7 @@ func (p *PostgreSQL) MarkFailed(ctx context.Context, serviceID uint64, message s
 // DeleteJob removes the job row once the screenshot has been stored.
 func (p *PostgreSQL) DeleteJob(ctx context.Context, serviceID uint64) error {
 	query, args, err := sq.Delete("uv_http_screenshot_job").
-		Where(squirrel.Eq{"service_id": serviceID}).
+		Where(squirrel.Eq{colServiceID: serviceID}).
 		ToSql()
 	if err != nil {
 		return fmt.Errorf("can't build delete-job query: %w", err)

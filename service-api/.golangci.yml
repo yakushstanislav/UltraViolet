@@ -75,6 +75,12 @@ linters:
         - name: use-any
         - name: useless-break
         - name: confusing-naming
+  exclusions:
+    rules:
+      # Lookup tables: repeated strings are data values (CPE names, protocol
+      # fingerprints, logo bitmap rows), not names that read better as constants.
+      - path: internal/pkg/(probe|cpemap|banner)/
+        linters: [goconst]
 
 formatters:
   enable:

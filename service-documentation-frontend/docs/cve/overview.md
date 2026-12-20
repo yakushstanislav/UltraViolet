@@ -40,8 +40,10 @@ it:
    restart `uv-api`. The restore runs once on startup when the catalog
    is empty. See [CVE Catalog Seed](/deployment/cve-catalog-seed).
 
-The offline-full archive bundles a ready-made seed so air-gapped
-installs start with a populated catalog.
+An `offline-full` archive bundles a ready-made seed when one is in the
+build tree, so air-gapped installs start with a populated catalog. That
+archive is built locally, not published — see
+[Offline Install](/deployment/offline-install).
 
 ## Raw JSON storage
 

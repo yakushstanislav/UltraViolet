@@ -141,7 +141,9 @@ export function ScanDetailActionsMenu({
             {showStop && (
               <button
                 className="role-select-option"
-                disabled={stopping || scan.cancel_requested === true || demoMode}
+                disabled={
+                  stopping || scan.cancel_requested === true || demoMode
+                }
                 onClick={() => pick(onStop)}
                 role="menuitem"
                 type="button"

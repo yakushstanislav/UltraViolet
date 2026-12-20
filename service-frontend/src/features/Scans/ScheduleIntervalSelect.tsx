@@ -4,9 +4,7 @@ import { Check, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
-  SCAN_SCHEDULE_INTERVAL_OPTIONS,
-} from './scanScheduleIntervals';
+import { SCAN_SCHEDULE_INTERVAL_OPTIONS } from './scanScheduleIntervals';
 
 type ScheduleIntervalSelectProps = {
   value: number;
@@ -29,9 +27,7 @@ export function ScheduleIntervalSelect({
   const selected = SCAN_SCHEDULE_INTERVAL_OPTIONS.find(
     (opt) => opt.seconds === value
   );
-  const label = selected
-    ? t(selected.labelKey)
-    : t('scanSchedules.interval');
+  const label = selected ? t(selected.labelKey) : t('scanSchedules.interval');
 
   const pickInterval = (seconds: number) => {
     onChange(seconds);

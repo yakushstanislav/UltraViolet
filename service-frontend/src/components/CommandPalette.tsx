@@ -279,7 +279,9 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
             </span>
             <input
               aria-activedescendant={
-                actions.length > 0 ? `command-palette-option-${String(activeIndex)}` : undefined
+                actions.length > 0
+                  ? `command-palette-option-${String(activeIndex)}`
+                  : undefined
               }
               aria-autocomplete="list"
               aria-controls="command-palette-list"
@@ -377,10 +379,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
               return (
                 <Fragment key={group}>
-                  <div
-                    aria-hidden
-                    className="command-palette-section-title"
-                  >
+                  <div aria-hidden className="command-palette-section-title">
                     {t(GROUP_TITLE_KEYS[group])}
                   </div>
                   {items.map((action, itemIndex) => {
@@ -413,7 +412,9 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                         )}
                         {isActive && (
                           <span className="command-palette-item-hint">
-                            <kbd aria-label={t('commandPalette.kbdEnter')}>↵</kbd>
+                            <kbd aria-label={t('commandPalette.kbdEnter')}>
+                              ↵
+                            </kbd>
                           </span>
                         )}
                       </div>

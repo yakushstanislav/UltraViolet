@@ -13,7 +13,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 function readPackageVersion(): string {
   try {
     const pkg = JSON.parse(
-      readFileSync(path.resolve(__dirname, 'package.json'), 'utf8'),
+      readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')
     ) as { version?: string };
 
     return pkg.version ?? '0.0.0';
@@ -24,7 +24,9 @@ function readPackageVersion(): string {
 
 function readBuildSha(): string {
   try {
-    return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+    return execSync('git rev-parse --short HEAD', {
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
       .toString()
       .trim();
   } catch {
@@ -96,8 +98,7 @@ export default defineConfig({
               res.end(
                 JSON.stringify({
                   error: 'api_unreachable',
-                  message:
-                    'uv-api on 127.0.0.1:8080 is not reachable.',
+                  message: 'uv-api on 127.0.0.1:8080 is not reachable.',
                 })
               );
             }

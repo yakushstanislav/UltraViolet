@@ -92,7 +92,11 @@ export function RoleSelect({
                 >
                   <span>{t(`adminUsers.roleLabels.${role}`)}</span>
                   {selected ? (
-                    <Check aria-hidden className="role-select-option-check" size={14} />
+                    <Check
+                      aria-hidden
+                      className="role-select-option-check"
+                      size={14}
+                    />
                   ) : null}
                 </button>
               );

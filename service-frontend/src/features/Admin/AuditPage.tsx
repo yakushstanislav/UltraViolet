@@ -30,9 +30,7 @@ const STATUS_FAMILIES: ReadonlyArray<'all' | AuditStatusFamily> = [
   '5xx',
 ];
 
-const AUDIT_TABLE_SKELETON_ROWS: Array<
-  Array<'short' | 'mid' | 'long'>
-> = [
+const AUDIT_TABLE_SKELETON_ROWS: Array<Array<'short' | 'mid' | 'long'>> = [
   ['short', 'mid', 'long', 'short'],
   ['short', 'long', 'mid', 'short'],
   ['mid', 'short', 'long', 'short'],
@@ -43,9 +41,7 @@ const AUDIT_TABLE_SKELETON_ROWS: Array<
 
 const SEARCH_DEBOUNCE_MS = 250;
 
-function parseStatusFamily(
-  raw: string | null
-): AuditStatusFamily | undefined {
+function parseStatusFamily(raw: string | null): AuditStatusFamily | undefined {
   if (raw === '2xx' || raw === '3xx' || raw === '4xx' || raw === '5xx') {
     return raw;
   }
@@ -203,7 +199,10 @@ export function AuditPage() {
             </div>
           </header>
           <div className="audit-toolbar">
-            <div className="segmented-control audit-status-filter" role="tablist">
+            <div
+              className="segmented-control audit-status-filter"
+              role="tablist"
+            >
               {STATUS_FAMILIES.map((value) => {
                 const active =
                   value === 'all'
@@ -274,7 +273,10 @@ export function AuditPage() {
                         <HttpMethodBadge method={event.method} />
                         <HttpStatusBadge code={event.status_code} />
                       </div>
-                      <p className="audit-path-text cell-mono" title={event.path}>
+                      <p
+                        className="audit-path-text cell-mono"
+                        title={event.path}
+                      >
                         {event.path}
                       </p>
                     </div>
@@ -451,34 +453,34 @@ export function AuditPage() {
                 <button
                   className="secondary"
                   disabled={page <= 1 || loading}
-                onClick={() => {
-                  setParams((prev) => {
-                    const next = new URLSearchParams(prev);
-                    next.set('page', String(page - 1));
-                    next.set('limit', String(limit));
-                    return next;
-                  });
-                }}
-                type="button"
-              >
-                {t('common.prev')}
-              </button>
-              <button
-                className="secondary"
-                disabled={page >= totalPages || loading}
-                onClick={() => {
-                  setParams((prev) => {
-                    const next = new URLSearchParams(prev);
-                    next.set('page', String(page + 1));
-                    next.set('limit', String(limit));
-                    return next;
-                  });
-                  requestAnimationFrame(() => scrollPaginationAnchor());
-                }}
-                type="button"
-              >
-                {t('common.next')}
-              </button>
+                  onClick={() => {
+                    setParams((prev) => {
+                      const next = new URLSearchParams(prev);
+                      next.set('page', String(page - 1));
+                      next.set('limit', String(limit));
+                      return next;
+                    });
+                  }}
+                  type="button"
+                >
+                  {t('common.prev')}
+                </button>
+                <button
+                  className="secondary"
+                  disabled={page >= totalPages || loading}
+                  onClick={() => {
+                    setParams((prev) => {
+                      const next = new URLSearchParams(prev);
+                      next.set('page', String(page + 1));
+                      next.set('limit', String(limit));
+                      return next;
+                    });
+                    requestAnimationFrame(() => scrollPaginationAnchor());
+                  }}
+                  type="button"
+                >
+                  {t('common.next')}
+                </button>
               </div>
             </div>
           </div>

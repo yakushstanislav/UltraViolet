@@ -6,7 +6,12 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { hostIPLiteral } from '@helpers/hostPathFromScanTarget';
 import type { PivotEdge, PivotNode, PivotResponse } from '@/types/pivot';
 
-import { nodeColor, nodeHaloColor, pivotGraphTheme, pivotNodeLabel } from './pivotHelpers';
+import {
+  nodeColor,
+  nodeHaloColor,
+  pivotGraphTheme,
+  pivotNodeLabel,
+} from './pivotHelpers';
 
 type GraphNode = PivotNode & { x?: number; y?: number };
 
@@ -86,7 +91,12 @@ export function PivotGraph({ data }: PivotGraphProps) {
           const graphNode = node as GraphNode;
           const label = pivotNodeLabel(graphNode);
           const fontSize = Math.max(10 / globalScale, 3);
-          const radius = graphNode.kind === 'artifact' ? 8 : graphNode.kind === 'host' ? 6 : 5;
+          const radius =
+            graphNode.kind === 'artifact'
+              ? 8
+              : graphNode.kind === 'host'
+                ? 6
+                : 5;
           const halo = nodeHaloColor(graphNode);
           const x = graphNode.x ?? 0;
           const y = graphNode.y ?? 0;
@@ -117,7 +127,8 @@ export function PivotGraph({ data }: PivotGraphProps) {
         }}
         nodePointerAreaPaint={(node, color, ctx) => {
           const graphNode = node as GraphNode;
-          const radius = graphNode.kind === 'artifact' ? 12 : graphNode.ip ? 10 : 6;
+          const radius =
+            graphNode.kind === 'artifact' ? 12 : graphNode.ip ? 10 : 6;
 
           ctx.beginPath();
           ctx.arc(graphNode.x ?? 0, graphNode.y ?? 0, radius, 0, 2 * Math.PI);

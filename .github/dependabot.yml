@@ -1,0 +1,63 @@
+# Keeps dependencies current between manual update passes.
+# Minor and patch bumps arrive as one grouped PR per ecosystem; majors stay
+# separate so each can be reviewed and tested on its own.
+version: 2
+
+updates:
+  - package-ecosystem: gomod
+    directory: service-api
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      go-modules:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: npm
+    directory: service-frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    # Toolchain majors move by hand together with the rest of the stack:
+    # eslint-plugin-react accepts eslint 9 only, typescript-eslint caps
+    # typescript below 6.1, and @types/node has to track the Node line in use.
+    ignore:
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      npm-minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: npm
+    directory: service-documentation-frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    groups:
+      npm-minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # Docker base images are not tracked here. The frontend Dockerfile takes its
+  # images from ARGs, which Dependabot cannot follow, and `-alpine` tags are not
+  # semver for it, so an update-types filter cannot keep it on the right line
+  # (it proposes node 25 and nginx 1.31) or away from Alpine, whose release
+  # decides which packages the API image can install. Bump these by hand.

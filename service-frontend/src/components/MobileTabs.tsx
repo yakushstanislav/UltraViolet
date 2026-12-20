@@ -39,7 +39,9 @@ export function MobileTabs({
             role="tab"
             type="button"
           >
-            {tab.icon && <span className="uv-mobile-tabs__icon">{tab.icon}</span>}
+            {tab.icon && (
+              <span className="uv-mobile-tabs__icon">{tab.icon}</span>
+            )}
             <span className="uv-mobile-tabs__label">{tab.label}</span>
           </button>
         );

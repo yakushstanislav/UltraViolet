@@ -13,6 +13,9 @@ import (
 
 var sq = squirrel.StatementBuilder.PlaceholderFormat(squirrel.Dollar)
 
+// colCreatedAt is the timestamp column the history tables are pruned on.
+const colCreatedAt = "created_at"
+
 // Config controls retention windows. Zero disables the corresponding pruner.
 type Config struct {
 	SnapshotKeep       time.Duration `env:"RETENTION_SNAPSHOTS"        env-default:"720h"`
@@ -54,19 +57,19 @@ func (j *Job) Tick(ctx context.Context) (bool, error) {
 
 	j.lastRunAt = now
 
-	j.prune(ctx, now, "uv_service_snapshot", "created_at", j.cfg.SnapshotKeep,
+	j.prune(ctx, now, "uv_service_snapshot", colCreatedAt, j.cfg.SnapshotKeep,
 		func(cutoff time.Time) squirrel.Sqlizer {
-			return sq.Delete("uv_service_snapshot").Where(squirrel.Lt{"created_at": cutoff})
+			return sq.Delete("uv_service_snapshot").Where(squirrel.Lt{colCreatedAt: cutoff})
 		})
 
-	j.prune(ctx, now, "uv_alert_event", "created_at", j.cfg.AlertEventsKeep,
+	j.prune(ctx, now, "uv_alert_event", colCreatedAt, j.cfg.AlertEventsKeep,
 		func(cutoff time.Time) squirrel.Sqlizer {
-			return sq.Delete("uv_alert_event").Where(squirrel.Lt{"created_at": cutoff})
+			return sq.Delete("uv_alert_event").Where(squirrel.Lt{colCreatedAt: cutoff})
 		})
 
-	j.prune(ctx, now, "uv_service_change_event", "created_at", j.cfg.ChangeEventsKeep,
+	j.prune(ctx, now, "uv_service_change_event", colCreatedAt, j.cfg.ChangeEventsKeep,
 		func(cutoff time.Time) squirrel.Sqlizer {
-			return sq.Delete("uv_service_change_event").Where(squirrel.Lt{"created_at": cutoff})
+			return sq.Delete("uv_service_change_event").Where(squirrel.Lt{colCreatedAt: cutoff})
 		})
 
 	j.prune(ctx, now, "uv_http_response.body", "captured_at", j.cfg.HTTPBodyKeep,

@@ -21,7 +21,9 @@ export function PivotLegend({ hostCount, serviceCount }: PivotLegendProps) {
           {serviceCount !== undefined && (
             <li className="pivot-stat">
               <span className="pivot-stat-value">{serviceCount}</span>
-              <span className="pivot-stat-label">{t('pivot.stats.services')}</span>
+              <span className="pivot-stat-label">
+                {t('pivot.stats.services')}
+              </span>
             </li>
           )}
         </ul>

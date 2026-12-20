@@ -65,11 +65,7 @@ export type HostTLSChainEntry = {
 };
 
 export type HostTLSFindingSeverity =
-  | 'info'
-  | 'low'
-  | 'medium'
-  | 'high'
-  | 'critical';
+  'info' | 'low' | 'medium' | 'high' | 'critical';
 
 export type HostTLSFinding = {
   severity: HostTLSFindingSeverity | string;

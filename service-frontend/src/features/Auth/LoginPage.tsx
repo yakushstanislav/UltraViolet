@@ -67,7 +67,6 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [capsLockOn, setCapsLockOn] = useState(false);
   const [errorFlash, setErrorFlash] = useState(false);
-  const shakeTimerRef = useRef<number | null>(null);
 
   const usernameRef = useRef<HTMLInputElement | null>(null);
   const usernameReg = register('username');
@@ -87,26 +86,24 @@ export function LoginPage() {
     };
   }, [t]);
 
+  // The flash ends on its own timer; starting a new one clears the previous.
   useEffect(() => {
-    return () => {
-      if (shakeTimerRef.current !== null) {
-        window.clearTimeout(shakeTimerRef.current);
-      }
-    };
-  }, []);
-
-  const triggerShake = useCallback(() => {
-    if (shakeTimerRef.current !== null) {
-      window.clearTimeout(shakeTimerRef.current);
+    if (!errorFlash) {
+      return;
     }
 
+    const timer = window.setTimeout(
+      () => setErrorFlash(false),
+      SHAKE_DURATION_MS
+    );
+
+    return () => window.clearTimeout(timer);
+  }, [errorFlash]);
+
+  const triggerShake = useCallback(() => {
     setErrorFlash(false);
     window.requestAnimationFrame(() => {
       setErrorFlash(true);
-      shakeTimerRef.current = window.setTimeout(() => {
-        setErrorFlash(false);
-        shakeTimerRef.current = null;
-      }, SHAKE_DURATION_MS);
     });
   }, []);
 
@@ -124,7 +121,7 @@ export function LoginPage() {
     },
     () => {
       triggerShake();
-    },
+    }
   );
 
   const handlePasswordKey = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -142,7 +139,7 @@ export function LoginPage() {
 
   const isDark = theme === 'dark';
   const themeToggleLabel = t(
-    isDark ? 'auth.themeToggleToLight' : 'auth.themeToggleToDark',
+    isDark ? 'auth.themeToggleToLight' : 'auth.themeToggleToDark'
   );
   const versionLabel = t('auth.versionLabel', { version: __APP_VERSION__ });
 
@@ -216,7 +213,7 @@ export function LoginPage() {
                 type="button"
                 className="login-password-toggle"
                 aria-label={t(
-                  showPassword ? 'auth.hidePassword' : 'auth.showPassword',
+                  showPassword ? 'auth.hidePassword' : 'auth.showPassword'
                 )}
                 aria-pressed={showPassword}
                 onClick={() => setShowPassword((value) => !value)}

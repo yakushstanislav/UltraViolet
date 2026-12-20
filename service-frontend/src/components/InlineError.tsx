@@ -7,7 +7,11 @@ type InlineErrorProps = {
   retryLabel?: string;
 };
 
-export function InlineError({ message, onRetry, retryLabel }: InlineErrorProps) {
+export function InlineError({
+  message,
+  onRetry,
+  retryLabel,
+}: InlineErrorProps) {
   const { t } = useTranslation();
 
   return (

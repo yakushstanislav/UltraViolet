@@ -86,7 +86,9 @@ export function useTableKeyboardNav<TId extends string | number>({
 
       if (key === 'k' || key === 'ArrowUp') {
         event.preventDefault();
-        setActiveIndex((current) => Math.max(0, current === -1 ? 0 : current - 1));
+        setActiveIndex((current) =>
+          Math.max(0, current === -1 ? 0 : current - 1)
+        );
         return;
       }
 
@@ -113,20 +115,17 @@ export function useTableKeyboardNav<TId extends string | number>({
     return () => window.removeEventListener('keydown', onKey);
   }, [enabled, activeIndex, onActivate, onToggleSelect]);
 
-  const setActiveId = useCallback(
-    (id: TId | null) => {
-      if (id === null) {
-        setActiveIndex(-1);
-        return;
-      }
+  const setActiveId = useCallback((id: TId | null) => {
+    if (id === null) {
+      setActiveIndex(-1);
+      return;
+    }
 
-      const idx = rowIdsRef.current.indexOf(id);
-      if (idx >= 0) {
-        setActiveIndex(idx);
-      }
-    },
-    []
-  );
+    const idx = rowIdsRef.current.indexOf(id);
+    if (idx >= 0) {
+      setActiveIndex(idx);
+    }
+  }, []);
 
   const activeId = activeIndex >= 0 ? (rowIds[activeIndex] ?? null) : null;
 

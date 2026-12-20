@@ -75,11 +75,7 @@ export function TopbarOverflowMenu({
                 type="button"
               >
                 <span aria-hidden className="topbar-overflow-menu__item-icon">
-                  {theme === 'dark' ? (
-                    <Sun size={16} />
-                  ) : (
-                    <Moon size={16} />
-                  )}
+                  {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
                 </span>
                 <span className="topbar-overflow-menu__item-label">
                   {t('shell.toggleTheme')}

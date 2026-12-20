@@ -36,7 +36,7 @@ export function HostRiskHistoryChart({ ip }: HostRiskHistoryChartProps) {
 
   const days = useMemo(
     () => RANGES.find((r) => r.id === range)?.days ?? 30,
-    [range],
+    [range]
   );
 
   useEffect(() => {
@@ -82,9 +82,11 @@ export function HostRiskHistoryChart({ ip }: HostRiskHistoryChartProps) {
     }
 
     const innerW = Math.max(20, width - CHART_PADDING_X * 2);
-    const innerH = Math.max(20, CHART_HEIGHT - CHART_PADDING_TOP - CHART_PADDING_BOTTOM);
-    const stepX =
-      points.length > 1 ? innerW / (points.length - 1) : 0;
+    const innerH = Math.max(
+      20,
+      CHART_HEIGHT - CHART_PADDING_TOP - CHART_PADDING_BOTTOM
+    );
+    const stepX = points.length > 1 ? innerW / (points.length - 1) : 0;
 
     const xy = points.map((point, idx) => {
       const x =
@@ -92,14 +94,15 @@ export function HostRiskHistoryChart({ ip }: HostRiskHistoryChartProps) {
           ? CHART_PADDING_X + innerW / 2
           : CHART_PADDING_X + idx * stepX;
       const clampedScore = Math.min(100, Math.max(0, point.score));
-      const y =
-        CHART_PADDING_TOP + (1 - clampedScore / 100) * innerH;
+      const y = CHART_PADDING_TOP + (1 - clampedScore / 100) * innerH;
 
       return { x, y };
     });
 
     const linePath = xy
-      .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .map(
+        (p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`
+      )
       .join(' ');
 
     const areaPath = `${linePath} L ${xy[xy.length - 1]!.x.toFixed(1)} ${
@@ -142,11 +145,10 @@ export function HostRiskHistoryChart({ ip }: HostRiskHistoryChartProps) {
 
   const handleLeave = () => setHoverIndex(null);
 
-  const hovered =
-    hoverIndex != null ? points[hoverIndex] ?? null : null;
+  const hovered = hoverIndex != null ? (points[hoverIndex] ?? null) : null;
   const hoveredXY =
     geometry != null && hoverIndex != null
-      ? geometry.xy[hoverIndex] ?? null
+      ? (geometry.xy[hoverIndex] ?? null)
       : null;
 
   return (

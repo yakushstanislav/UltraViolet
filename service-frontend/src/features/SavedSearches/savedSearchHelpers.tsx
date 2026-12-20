@@ -55,7 +55,10 @@ const QUERY_KEY_META: Record<string, ChipVisual> = {
   tls_subject: { category: 'tls', icon: <Lock aria-hidden size={11} /> },
   tls_san: { category: 'tls', icon: <Lock aria-hidden size={11} /> },
   ssh: { category: 'net', icon: <Terminal aria-hidden size={11} /> },
-  ssh_fingerprint: { category: 'net', icon: <Terminal aria-hidden size={11} /> },
+  ssh_fingerprint: {
+    category: 'net',
+    icon: <Terminal aria-hidden size={11} />,
+  },
   smtp: { category: 'net', icon: <Mail aria-hidden size={11} /> },
   dns: { category: 'net', icon: <Globe aria-hidden size={11} /> },
   cve_id: { category: 'cve', icon: <Bug aria-hidden size={11} /> },

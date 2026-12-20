@@ -49,7 +49,5 @@ export function CountriesCobeGlobe({
     focusLocation,
   });
 
-  return (
-    <div aria-hidden className={wrapClass} ref={wrapRef} />
-  );
+  return <div aria-hidden className={wrapClass} ref={wrapRef} />;
 }

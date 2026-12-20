@@ -34,7 +34,7 @@ const (
 // returns DescribeTryCapture so ffmpeg can still decide (many devices only
 // answer fully after setup).
 func PreflightDESCRIBE(ctx context.Context, u *url.URL) DescribePreflight {
-	if u == nil || u.Scheme != "rtsp" {
+	if u == nil || u.Scheme != rtspScheme {
 		return DescribeTryCapture
 	}
 

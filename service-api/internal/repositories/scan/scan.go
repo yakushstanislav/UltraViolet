@@ -27,6 +27,13 @@ import (
 
 var sq = squirrel.StatementBuilder.PlaceholderFormat(squirrel.Dollar)
 
+// Column names shared by the scan, state and stats queries.
+const (
+	colCancelRequested = "cancel_requested"
+	colCreatedAt       = "created_at"
+	colStatus          = "status"
+)
+
 // Status is the lifecycle state of a scan job.
 type Status string
 
@@ -191,8 +198,8 @@ func NewPostgreSQL(pool *pgxpool.Pool) *PostgreSQL {
 // parameters against the same vocabulary used by the repository.
 var SortColumns = map[string]struct{}{
 	"id":         {},
-	"created_at": {},
-	"status":     {},
+	colCreatedAt: {},
+	colStatus:    {},
 }
 
 // IsValidSortColumn reports whether column may appear in ORDER BY.
@@ -205,8 +212,8 @@ func IsValidSortColumn(column string) bool {
 // scanColumns is the canonical projection used by every Scan-returning query.
 var scanColumns = []string{
 	"id", "name", "cidr", "country", "ports", "ports_expr", "mode", "slow_profile", "target_strategy", "host_limit",
-	"status", "started_at", "finished_at", "error", "stats", "stats_updated_at",
-	"created_at", "cancel_requested", "pause_requested", "auto_resume", "progress_cursor", "schedule_id",
+	colStatus, "started_at", "finished_at", "error", "stats", "stats_updated_at",
+	colCreatedAt, colCancelRequested, "pause_requested", "auto_resume", "progress_cursor", "schedule_id",
 }
 
 // Create persists a new scan job in PENDING state.
@@ -243,7 +250,7 @@ func (p *PostgreSQL) Create(ctx context.Context, scan *Scan) (uint64, error) {
 	}
 
 	columns := []string{
-		"name", "cidr", "country", "ports", "ports_expr", "mode", "slow_profile", "target_strategy", "host_limit", "status", "created_at",
+		"name", "cidr", "country", "ports", "ports_expr", "mode", "slow_profile", "target_strategy", "host_limit", colStatus, colCreatedAt,
 	}
 	values := []any{
 		scan.Name, scan.CIDR, scan.Country, scan.Ports, portsExprArg, scan.Mode, scan.SlowProfile, scan.TargetStrategy, scan.HostLimit, scan.Status, scan.CreatedAt,
@@ -367,7 +374,7 @@ func (p *PostgreSQL) UpdateStatus(ctx context.Context, id uint64, status Status,
 	}
 
 	query, args, err := sq.Update("uv_scan").
-		Set("status", status).
+		Set(colStatus, status).
 		Set("started_at", squirrel.Expr("COALESCE(started_at, ?)", startedAt)).
 		Set("finished_at", squirrel.Expr("COALESCE(?, finished_at)", finishedAt)).
 		Set("error", squirrel.Expr("COALESCE(?, error)", errValue)).

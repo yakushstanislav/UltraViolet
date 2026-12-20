@@ -50,7 +50,10 @@ export function useFocusFirstError(
       return;
     }
 
-    if (target instanceof HTMLInputElement || target instanceof HTMLButtonElement) {
+    if (
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLButtonElement
+    ) {
       target.focus({ preventScroll: true });
     }
 

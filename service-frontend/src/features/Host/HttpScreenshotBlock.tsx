@@ -63,7 +63,8 @@ export function HttpScreenshotBlock({
           );
         } else if (axios.isAxiosError(err)) {
           setError(
-            err.message || t('http.screenshot.error', 'Failed to load screenshot.')
+            err.message ||
+              t('http.screenshot.error', 'Failed to load screenshot.')
           );
         } else {
           setError(t('http.screenshot.error', 'Failed to load screenshot.'));

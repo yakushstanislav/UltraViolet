@@ -4,16 +4,16 @@ on:
   pull_request:
   push:
     branches:
-      - main
+      - master
 
 jobs:
   backend:
     name: Backend
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@v7
         with:
           go-version-file: service-api/go.mod
           cache-dependency-path: service-api/go.sum
@@ -27,14 +27,15 @@ jobs:
         run: GOCACHE=/tmp/uv-go-build go vet ./...
 
       - name: Lint
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v10.0.0
         with:
+          version: v2.16.0
           working-directory: service-api
 
       - name: govulncheck
         working-directory: service-api
         run: |
-          go install golang.org/x/vuln/cmd/govulncheck@latest
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
           "$(go env GOPATH)/bin/govulncheck" ./...
 
       - name: Build binaries
@@ -44,11 +45,11 @@ jobs:
     name: Frontend
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: service-frontend/package-lock.json
 
@@ -80,15 +81,17 @@ jobs:
     name: Documentation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
+          cache: npm
+          cache-dependency-path: service-documentation-frontend/package-lock.json
 
       - name: Install dependencies
         working-directory: service-documentation-frontend
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Build
         working-directory: service-documentation-frontend
@@ -98,7 +101,12 @@ jobs:
     name: Compose config
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
+
+      # uv-api and uv-scanner load `.env` through env_file, and a fresh checkout has none.
+      - name: Provide .env for compose validation
+        working-directory: service-env
+        run: cp .env.example .env
 
       - name: Validate production compose (no build blocks)
         working-directory: service-env

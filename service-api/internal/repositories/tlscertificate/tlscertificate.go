@@ -16,6 +16,9 @@ import (
 
 var sq = squirrel.StatementBuilder.PlaceholderFormat(squirrel.Dollar)
 
+// colServiceID is the service a certificate or issue row belongs to.
+const colServiceID = "service_id"
+
 // TLSCertificate is the persisted leaf cert observed for one service.
 type TLSCertificate struct {
 	ServiceID         uint64
@@ -93,7 +96,7 @@ func (p *PostgreSQL) WithTx(tx pgx.Tx) Repository {
 }
 
 var certColumns = []string{
-	"service_id", "subject", "issuer", "fingerprint_sha256", "not_before", "not_after", "raw_pem",
+	colServiceID, "subject", "issuer", "fingerprint_sha256", "not_before", "not_after", "raw_pem",
 	"sans", "jarm_fingerprint", "tls_version", "cipher_suite", "ja3s_hash", "ja4s_hash",
 	"security_grade",
 }
@@ -177,7 +180,7 @@ func upsertChainTx(ctx context.Context, q pgkit.Querier, serviceID uint64, nodes
 
 func upsertChainExec(ctx context.Context, q pgkit.Querier, serviceID uint64, nodes []TLSChainNode) error {
 	deleteQuery, deleteArgs, err := sq.Delete("uv_tls_chain_certificate").
-		Where(squirrel.Eq{"service_id": serviceID}).
+		Where(squirrel.Eq{colServiceID: serviceID}).
 		ToSql()
 	if err != nil {
 		return fmt.Errorf("can't build clear TLS chain query: %w", err)
@@ -192,7 +195,7 @@ func upsertChainExec(ctx context.Context, q pgkit.Querier, serviceID uint64, nod
 	}
 
 	insert := sq.Insert("uv_tls_chain_certificate").Columns(
-		"service_id", "chain_position", "subject", "issuer", "fingerprint_sha256",
+		colServiceID, "chain_position", "subject", "issuer", "fingerprint_sha256",
 		"not_before", "not_after", "raw_pem", "sans", "captured_at",
 	)
 
@@ -223,7 +226,7 @@ func (p *PostgreSQL) GetChainByServiceIDs(ctx context.Context, serviceIDs []uint
 	}
 
 	query, args, err := sq.Select(
-		"service_id", "chain_position", "subject", "issuer", "fingerprint_sha256",
+		colServiceID, "chain_position", "subject", "issuer", "fingerprint_sha256",
 		"not_before", "not_after", "raw_pem", "sans", "captured_at",
 	).
 		From("uv_tls_chain_certificate").
@@ -378,7 +381,7 @@ func (p *PostgreSQL) TopIssuers(ctx context.Context, limit uint64) ([]IssuerBuck
 // clean simply ends up with no rows.
 func (p *PostgreSQL) UpsertFindings(ctx context.Context, serviceID uint64, findings []TLSFinding) error {
 	deleteQuery, deleteArgs, err := sq.Delete("uv_tls_finding").
-		Where(squirrel.Eq{"service_id": serviceID}).
+		Where(squirrel.Eq{colServiceID: serviceID}).
 		ToSql()
 	if err != nil {
 		return fmt.Errorf("can't build clear TLS findings query: %w", err)
@@ -393,7 +396,7 @@ func (p *PostgreSQL) UpsertFindings(ctx context.Context, serviceID uint64, findi
 	}
 
 	insert := sq.Insert("uv_tls_finding").Columns(
-		"service_id", "severity", "code", "detail", "captured_at",
+		colServiceID, "severity", "code", "detail", "captured_at",
 	)
 
 	for _, f := range findings {
@@ -425,7 +428,7 @@ func (p *PostgreSQL) GetFindingsByServiceIDs(ctx context.Context, serviceIDs []u
 	}
 
 	query, args, err := sq.Select(
-		"service_id", "severity", "code", "detail", "captured_at",
+		colServiceID, "severity", "code", "detail", "captured_at",
 	).
 		From("uv_tls_finding").
 		Where("service_id = ANY(?)", serviceIDs).

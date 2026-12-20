@@ -2,3 +2,5 @@ dist
 build
 coverage
 node_modules
+# Vendored ISO 3166 table, kept as published (one compact line).
+src/data/iso3166-slim-2.json

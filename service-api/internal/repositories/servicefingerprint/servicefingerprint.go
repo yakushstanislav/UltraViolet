@@ -23,6 +23,9 @@ import (
 
 var sq = squirrel.StatementBuilder.PlaceholderFormat(squirrel.Dollar)
 
+// colServiceID is the service a fingerprint row belongs to.
+const colServiceID = "service_id"
+
 // Fingerprint is one detected technology layer for a service. Multiple
 // rows can share the same service_id; the unique key is
 // (service_id, product, COALESCE(version,”), source).
@@ -70,13 +73,13 @@ func (p *PostgreSQL) WithTx(tx pgx.Tx) Repository {
 }
 
 var fpColumns = []string{
-	"id", "service_id", "product", "version", "edition", "source", "role",
+	"id", colServiceID, "product", "version", "edition", "source", "role",
 	"cluster_role", "cluster_name", "auth_required", "tls_required",
 	"anonymous", "raw_json", "fingerprint_hash", "captured_at",
 }
 
 var fpInsertColumns = []string{
-	"service_id", "product", "version", "edition", "source", "role",
+	colServiceID, "product", "version", "edition", "source", "role",
 	"cluster_role", "cluster_name", "auth_required", "tls_required",
 	"anonymous", "raw_json", "fingerprint_hash", "captured_at",
 }
@@ -190,7 +193,7 @@ func replaceAllForServiceTx(ctx context.Context, q pgkit.Querier, serviceID uint
 
 	if len(components) == 0 {
 		query, args, err := sq.Delete("uv_service_fingerprint").
-			Where(squirrel.Eq{"service_id": serviceID}).
+			Where(squirrel.Eq{colServiceID: serviceID}).
 			ToSql()
 		if err != nil {
 			return fmt.Errorf("can't build delete fingerprints query: %w", err)
@@ -220,7 +223,7 @@ func replaceAllForServiceTx(ctx context.Context, q pgkit.Querier, serviceID uint
 	}
 
 	query, args, err := sq.Delete("uv_service_fingerprint").
-		Where(squirrel.Eq{"service_id": serviceID}).
+		Where(squirrel.Eq{colServiceID: serviceID}).
 		Where(
 			squirrel.Expr(
 				`(product, COALESCE(version, ''), source) NOT IN (
@@ -252,7 +255,7 @@ func (p *PostgreSQL) SetFingerprintHash(ctx context.Context, serviceID uint64, f
 
 	query, args, err := sq.Update("uv_service_fingerprint").
 		Set("fingerprint_hash", fingerprintHash).
-		Where(squirrel.Eq{"service_id": serviceID}).
+		Where(squirrel.Eq{colServiceID: serviceID}).
 		ToSql()
 	if err != nil {
 		return fmt.Errorf("can't build update fingerprint hash query: %w", err)

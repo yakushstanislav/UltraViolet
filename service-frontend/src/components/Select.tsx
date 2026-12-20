@@ -305,7 +305,9 @@ export function Select({
                       </div>
                       <ul
                         aria-label={
-                          typeof item.label === 'string' ? item.label : undefined
+                          typeof item.label === 'string'
+                            ? item.label
+                            : undefined
                         }
                         className="uv-select-group-list"
                         role="group"

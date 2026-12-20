@@ -21,16 +21,23 @@ export function RiskScoreBadge({
   const effectiveBucket = bucket ?? bucketForScore(score);
   const className = `risk-badge risk-${effectiveBucket}${size === 'sm' ? ' risk-badge-sm' : ''}`;
   const delta = showDelta && prevScore != null ? score - prevScore : null;
-  const ariaLabel = t('risk.score', { score, bucket: t(`risk.bucket.${effectiveBucket}`) });
+  const ariaLabel = t('risk.score', {
+    score,
+    bucket: t(`risk.bucket.${effectiveBucket}`),
+  });
 
   return (
     <span className="risk-score-badge-group" aria-label={ariaLabel}>
       <span className={className}>{score}</span>
-      <span className="risk-bucket-label">{t(`risk.bucket.${effectiveBucket}`)}</span>
+      <span className="risk-bucket-label">
+        {t(`risk.bucket.${effectiveBucket}`)}
+      </span>
       {delta != null && delta !== 0 && (
         <span
           className={`risk-score-delta ${delta > 0 ? 'risk-score-delta-up' : 'risk-score-delta-down'}`}
-          aria-label={t('risk.delta', { value: delta > 0 ? `+${delta}` : `${delta}` })}
+          aria-label={t('risk.delta', {
+            value: delta > 0 ? `+${delta}` : `${delta}`,
+          })}
         >
           {delta > 0 ? `+${delta}` : delta}
         </span>

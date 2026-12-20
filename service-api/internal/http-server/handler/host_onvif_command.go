@@ -30,6 +30,9 @@ const (
 	onvifHTTPMaxAttempts = 3
 	onvifRetryBackoff    = 200 * time.Millisecond
 	onvifWireTCP         = "tcp"
+
+	// onvifPayloadKeyStatusCode is the upstream HTTP status in the command response.
+	onvifPayloadKeyStatusCode = "status_code"
 )
 
 const (
@@ -225,10 +228,10 @@ func (h *Router) postHostONVIFCommandHandler(w http.ResponseWriter, r *http.Requ
 	}
 
 	payload := map[string]any{
-		"status_code":  statusCode,
-		"content_type": ct,
-		"body":         bodyStr,
-		"truncated":    truncated,
+		onvifPayloadKeyStatusCode: statusCode,
+		"content_type":            ct,
+		"body":                    bodyStr,
+		"truncated":               truncated,
 	}
 
 	onvifOutcome = onvifOutcomeForStatus(statusCode)
@@ -275,10 +278,10 @@ func (h *Router) serveONVIFCacheHit(w http.ResponseWriter, hostID uint64, req ho
 	}
 
 	payload := map[string]any{
-		"status_code":  cached.StatusCode,
-		"content_type": cached.ContentType,
-		"body":         cached.Body,
-		"truncated":    cached.Truncated,
+		onvifPayloadKeyStatusCode: cached.StatusCode,
+		"content_type":            cached.ContentType,
+		"body":                    cached.Body,
+		"truncated":               cached.Truncated,
 	}
 
 	if wantParse && cached.StatusCode >= 200 && cached.StatusCode < 300 {

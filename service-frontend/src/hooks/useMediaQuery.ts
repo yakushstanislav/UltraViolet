@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 
 function getInitialMatch(query: string): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+  if (
+    typeof window === 'undefined' ||
+    typeof window.matchMedia !== 'function'
+  ) {
     return false;
   }
 
@@ -12,7 +15,10 @@ export function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState<boolean>(() => getInitialMatch(query));
 
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
       return;
     }
 

@@ -10,13 +10,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import {
-  type FormEvent,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -390,9 +384,13 @@ export function SavedSearchesPage() {
                 type="search"
                 value={filterText}
               />
-              <button disabled={demoMode} onClick={() => setCreateOpen(true)} type="button">
-                  <Plus aria-hidden size={16} />
-                  {t('savedSearches.newSaved')}
+              <button
+                disabled={demoMode}
+                onClick={() => setCreateOpen(true)}
+                type="button"
+              >
+                <Plus aria-hidden size={16} />
+                {t('savedSearches.newSaved')}
               </button>
             </div>
           </div>
@@ -433,65 +431,65 @@ export function SavedSearchesPage() {
               rows={filtered}
             />
           ) : (
-          <div className="table-wrap pagination-scroll-anchor">
-            <table>
-              <thead>
-                <tr>
-                  <th>{t('columns.name')}</th>
-                  <th>{t('columns.filters')}</th>
-                  <th>{t('columns.created')}</th>
-                  <th>{t('columns.lastRun')}</th>
-                  <th>{t('columns.actions')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading && items.length === 0 && skeletonRows}
-                {!loading && total === 0 && (
+            <div className="table-wrap pagination-scroll-anchor">
+              <table>
+                <thead>
                   <tr>
-                    <td className="table-empty-cell" colSpan={5}>
-                      <EmptyState
-                        action={
-                          <button
-                            disabled={demoMode}
-                            onClick={() => setCreateOpen(true)}
-                            type="button"
-                          >
-                            <Plus aria-hidden size={16} />
-                            {t('common.create')}
-                          </button>
-                        }
-                        hint={t('emptyState.savedSearches.hint')}
-                        icon={<BookmarkPlus size={28} />}
-                        title={t('emptyState.savedSearches.title')}
-                      />
-                    </td>
+                    <th>{t('columns.name')}</th>
+                    <th>{t('columns.filters')}</th>
+                    <th>{t('columns.created')}</th>
+                    <th>{t('columns.lastRun')}</th>
+                    <th>{t('columns.actions')}</th>
                   </tr>
-                )}
-                {!loading && items.length > 0 && filtered.length === 0 && (
-                  <tr>
-                    <td className="table-empty-cell" colSpan={5}>
-                      {t('savedSearches.noFilterMatch', { q: filterText })}
-                    </td>
-                  </tr>
-                )}
-                {filtered.map((item) => (
-                  <tr key={item.id}>
-                    <td>
-                      <strong>{item.name}</strong>
-                    </td>
-                    <td className="match-cell">
-                      {renderQueryTags(item.query, t)}
-                    </td>
-                    <td>{formatDate(item.created_at)}</td>
-                    <td>{renderLastRun(item.last_run_at, t)}</td>
-                    <td className="saved-search-actions-cell">
-                      {renderSavedSearchActions(item)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {loading && items.length === 0 && skeletonRows}
+                  {!loading && total === 0 && (
+                    <tr>
+                      <td className="table-empty-cell" colSpan={5}>
+                        <EmptyState
+                          action={
+                            <button
+                              disabled={demoMode}
+                              onClick={() => setCreateOpen(true)}
+                              type="button"
+                            >
+                              <Plus aria-hidden size={16} />
+                              {t('common.create')}
+                            </button>
+                          }
+                          hint={t('emptyState.savedSearches.hint')}
+                          icon={<BookmarkPlus size={28} />}
+                          title={t('emptyState.savedSearches.title')}
+                        />
+                      </td>
+                    </tr>
+                  )}
+                  {!loading && items.length > 0 && filtered.length === 0 && (
+                    <tr>
+                      <td className="table-empty-cell" colSpan={5}>
+                        {t('savedSearches.noFilterMatch', { q: filterText })}
+                      </td>
+                    </tr>
+                  )}
+                  {filtered.map((item) => (
+                    <tr key={item.id}>
+                      <td>
+                        <strong>{item.name}</strong>
+                      </td>
+                      <td className="match-cell">
+                        {renderQueryTags(item.query, t)}
+                      </td>
+                      <td>{formatDate(item.created_at)}</td>
+                      <td>{renderLastRun(item.last_run_at, t)}</td>
+                      <td className="saved-search-actions-cell">
+                        {renderSavedSearchActions(item)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
 
@@ -678,7 +676,10 @@ export function SavedSearchesPage() {
                         onChange={setFormHasCVE}
                         options={[
                           { value: '', label: t('savedSearches.anyOption') },
-                          { value: 'true', label: t('savedSearches.yesOption') },
+                          {
+                            value: 'true',
+                            label: t('savedSearches.yesOption'),
+                          },
                         ]}
                         value={formHasCVE}
                       />

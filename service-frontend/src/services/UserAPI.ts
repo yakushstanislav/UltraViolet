@@ -45,7 +45,10 @@ export async function resetUserPassword(
   await apiClient.patch(`/v1/users/${id}/password`, { password });
 }
 
-export async function setUserActive(id: number, active: boolean): Promise<User> {
+export async function setUserActive(
+  id: number,
+  active: boolean
+): Promise<User> {
   const response = await apiClient.patch<User>(`/v1/users/${id}/active`, {
     active,
   });

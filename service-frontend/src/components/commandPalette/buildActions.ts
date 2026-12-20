@@ -32,12 +32,7 @@ export type ActionEffect =
   | { kind: 'logout' };
 
 export type ActionGroup =
-  | 'host'
-  | 'search'
-  | 'suggestion'
-  | 'recentHost'
-  | 'recent'
-  | 'navigation';
+  'host' | 'search' | 'suggestion' | 'recentHost' | 'recent' | 'navigation';
 
 export type Action = {
   id: string;

@@ -102,11 +102,7 @@ export function needsVideoSourceToken(
 }
 
 export type HttpStatusTone =
-  | 'success'
-  | 'redirect'
-  | 'client'
-  | 'server'
-  | 'unknown';
+  'success' | 'redirect' | 'client' | 'server' | 'unknown';
 
 export function httpStatusTone(code: number): HttpStatusTone {
   if (code >= 200 && code < 300) {

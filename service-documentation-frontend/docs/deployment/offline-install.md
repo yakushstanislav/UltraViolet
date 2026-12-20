@@ -7,23 +7,37 @@ CVE seed and GeoIP MMDBs.
 
 ## Archive flavours
 
-| Archive | Contents | Size (approx) |
-|---|---|---|
-| `ultraviolet-vX.Y.Z.tar.gz` | compose, scripts, `.env.example`, **no images** | ~50 KB |
-| `ultraviolet-vX.Y.Z-offline.tar.gz` | + `images/*.tar.gz` (linux/amd64 Docker images) | ~500 MB |
-| `ultraviolet-vX.Y.Z-offline-full.tar.gz` | + CVE seed + GeoIP MMDBs | ~1 GB |
+| Archive | Contents | Size (approx) | Published |
+|---|---|---|---|
+| `ultraviolet-vX.Y.Z.tar.gz` | compose, scripts, `.env.example`, **no images** | ~50 KB | GitHub Releases |
+| `ultraviolet-vX.Y.Z-offline.tar.gz` | + `images/*.tar.gz` (linux/amd64 Docker images) | ~500 MB | GitHub Releases |
+| `ultraviolet-vX.Y.Z-offline-full.tar.gz` | + CVE seed + GeoIP MMDBs | ~1 GB | no — build locally |
 
 Build them from the repository root:
 
 ```bash
 git tag v0.1.0
 make release VERSION=v0.1.0          # builds + pushes + writes archives to dist/
-DRY_RUN=1 make release VERSION=v0.1.0 # offline-only, no push, no tag check
+DRY_RUN=1 make release VERSION=v0.1.0 # no push, no tag check
 ```
 
 Archives land in `dist/`. They include `install.sh`, `upgrade.sh`,
 `restore.sh`, `uninstall.sh`, the GeoIP downloader, the compose
 files, and `.env.example`.
+
+The GitHub release workflow publishes the first two archives. Its
+checkout has neither the CVE seed nor the GeoIP databases, so there
+`offline-full` would be a copy of `offline` and is skipped. Build it
+where both exist in the working tree:
+
+```bash
+make -C service-env cve-catalog-dump   # needs the dev stack with a populated catalog
+make -C service-env geoip-download
+DRY_RUN=1 make release VERSION=v0.1.0
+```
+
+`offline-full` is written as soon as one of the two is present; whatever
+is missing is simply not bundled.
 
 ## Target host requirements
 
@@ -129,9 +143,20 @@ arch — rebuild with `DOCKER_PLATFORM=linux/amd64`.
 ## Building archives by hand
 
 If you need a custom archive (extra files, internal branding), the
-script is `service-env/scripts/build-archives.sh`. It accepts
-`OFFLINE=1` and `FULL=1` flags. The default release Makefile target
-calls it three times to produce all three variants.
+script is `service-env/scripts/build-archives.sh`. It reads the version
+from `VERSION` and expects the release images to be tagged in the local
+Docker daemon, which `make release` leaves behind:
+
+```bash
+VERSION=v0.1.0 bash service-env/scripts/build-archives.sh
+```
+
+It always writes the plain and the offline archive and adds
+`offline-full` only when
+`service-api/deploy/seed/cve-catalog.dump` or
+`service-env/geoip/*.mmdb` exists. `UV_REGISTRY`, `DOCKER_PLATFORM`,
+`PGBOUNCER_IMAGE` and `CHROMIUM_IMAGE` can be overridden through the
+environment. The release Makefile target calls the same script once.
 
 ## Uninstall
 

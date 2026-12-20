@@ -191,7 +191,11 @@ export function ScanProgressBar({ scan }: ScanProgressBarProps) {
     const startedAt = new Date(scan.started_at).getTime();
     const elapsedMs = now - startedAt;
 
-    if (emitted > 0 && Number.isFinite(elapsedMs) && elapsedMs >= RATE_MIN_ELAPSED_MS) {
+    if (
+      emitted > 0 &&
+      Number.isFinite(elapsedMs) &&
+      elapsedMs >= RATE_MIN_ELAPSED_MS
+    ) {
       const rate = emitted / (elapsedMs / 1000);
 
       if (rate >= RATE_MIN_HOSTS_PER_SEC) {
@@ -217,7 +221,11 @@ export function ScanProgressBar({ scan }: ScanProgressBarProps) {
           {scan.status === 'DONE' ? (
             <CheckCircle2 size={22} strokeWidth={2} />
           ) : active ? (
-            <Loader2 className="scan-live-metric-spin" size={22} strokeWidth={2} />
+            <Loader2
+              className="scan-live-metric-spin"
+              size={22}
+              strokeWidth={2}
+            />
           ) : (
             <Radio size={22} strokeWidth={2} />
           )}
@@ -232,9 +240,7 @@ export function ScanProgressBar({ scan }: ScanProgressBarProps) {
               </span>
             )}
           </div>
-          {subtitle && (
-            <p className="scan-live-metric-subtitle">{subtitle}</p>
-          )}
+          {subtitle && <p className="scan-live-metric-subtitle">{subtitle}</p>}
           {(rateText || etaText) && (
             <p className="scan-live-metric-telemetry">
               {rateText && (
@@ -255,11 +261,7 @@ export function ScanProgressBar({ scan }: ScanProgressBarProps) {
       </div>
 
       {showBar && (
-        <div
-          aria-hidden
-          className="scan-progress-track"
-          role="presentation"
-        >
+        <div aria-hidden className="scan-progress-track" role="presentation">
           <div
             className={[
               'scan-progress-fill',

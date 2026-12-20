@@ -62,7 +62,8 @@ export function DashboardHostGlobeOverlay({
     [points, plotted, pointsSource]
   );
 
-  const hasGeoHosts = resolvedHostData.source === 'geo' && resolvedHostData.points.length > 0;
+  const hasGeoHosts =
+    resolvedHostData.source === 'geo' && resolvedHostData.points.length > 0;
 
   const [viewMode, setViewMode] = useState<DashboardGlobeViewMode>(() =>
     hasGeoHosts ? 'hosts' : 'countries'
@@ -115,7 +116,11 @@ export function DashboardHostGlobeOverlay({
     !error;
 
   const showGlobe =
-    !loading && !error && !mapEmptyKind && !showHostsEmpty && markers.length > 0;
+    !loading &&
+    !error &&
+    !mapEmptyKind &&
+    !showHostsEmpty &&
+    markers.length > 0;
 
   const globeStats = useMemo(
     () => formatDashboardGlobeStats(countries, plotted.length, onGlobeCount, t),
@@ -176,7 +181,9 @@ export function DashboardHostGlobeOverlay({
               >
                 <button
                   aria-pressed={viewMode === 'hosts'}
-                  className={viewMode === 'hosts' ? 'segmented-active' : undefined}
+                  className={
+                    viewMode === 'hosts' ? 'segmented-active' : undefined
+                  }
                   onClick={() => setViewMode('hosts')}
                   type="button"
                 >

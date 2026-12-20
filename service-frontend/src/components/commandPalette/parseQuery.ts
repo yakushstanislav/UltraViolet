@@ -1,12 +1,7 @@
 import { isCIDR, isIPv4, isIPv6 } from '@helpers/inetAddr';
 
 export type FilterKey =
-  | 'port'
-  | 'country'
-  | 'asn'
-  | 'protocol'
-  | 'tls_issuer'
-  | 'tls_fingerprint';
+  'port' | 'country' | 'asn' | 'protocol' | 'tls_issuer' | 'tls_fingerprint';
 
 export const FILTER_KEYS: FilterKey[] = [
   'port',

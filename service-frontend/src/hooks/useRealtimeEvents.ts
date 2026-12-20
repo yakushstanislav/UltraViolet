@@ -5,7 +5,7 @@ import type { RealtimeEvent } from '@/types/realtime';
 
 export function useRealtimeEvents(
   types: string[],
-  handler: (event: RealtimeEvent) => void,
+  handler: (event: RealtimeEvent) => void
 ): void {
   const handlerRef = useRef(handler);
 
@@ -25,7 +25,7 @@ export function useRealtimeEvents(
 
 export function useRealtimeScan(
   scanId: number | null,
-  handler: (event: RealtimeEvent) => void,
+  handler: (event: RealtimeEvent) => void
 ): void {
   const handlerRef = useRef(handler);
 

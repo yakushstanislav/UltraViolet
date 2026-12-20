@@ -17,11 +17,11 @@ PgBouncer, observability, or scheduled backups.
 | Service | Image | Ports (host:container) | Notes |
 |---|---|---|---|
 | `postgres` | `postgres:16-alpine` | (internal only) | Volume: `postgres-data`. Bundled `postgres/postgresql.conf` (includes `listen_addresses='*'` so other containers can reach Postgres via Docker networking). Memory: `POSTGRES_MEMORY_LIMIT` (default `6g`). |
-| `pgbouncer` | `edoburu/pgbouncer:v1.25.1-p0` | (internal only) | Connection pooler (transaction mode). `uv-api` and `uv-scanner` connect here, not directly to Postgres. Password from `POSTGRES_PASSWORD` in `.env` (synced by `install.sh`). Memory: `PGBOUNCER_MEMORY_LIMIT` (default `128m`). |
+| `pgbouncer` | `edoburu/pgbouncer:v1.26.2-p0` | (internal only) | Connection pooler (transaction mode). `uv-api` and `uv-scanner` connect here, not directly to Postgres. Password from `POSTGRES_PASSWORD` in `.env` (synced by `install.sh`). Memory: `PGBOUNCER_MEMORY_LIMIT` (default `128m`). |
 | `uv-api` | `${UV_REGISTRY}/uv-api:${UV_VERSION}` | `8080:8080`, `8081:8081`, `9090:9090` | REST + WS + metrics. Bind-mount: `./geoip` → `/geoip` (country-strategy validation). `cap_drop: ALL`. |
 | `uv-scanner` | `${UV_REGISTRY}/uv-scanner:${UV_VERSION}` | — | Worker. Bind-mount: `./geoip` → `/geoip` (host enrichment + country scans). `cap_drop: ALL` + `cap_add: NET_RAW, NET_ADMIN` when masscan/zmap engines are needed. |
 | `service-frontend` | `${UV_REGISTRY}/uv-frontend:${UV_VERSION}` | `3000:8080` | nginx serving the SPA; proxies `/api/` → `uv-api:8080` and `/realtime/` → `uv-api:8081`. |
-| `uv-documentation` (opt-in) | `${UV_REGISTRY}/uv-documentation:${UV_VERSION}` | `3001:80` | This documentation site. Activated with `--profile docs`. |
+| `uv-documentation` (opt-in) | `${UV_REGISTRY}/uv-documentation:${UV_VERSION}` | `${UV_DOCUMENTATION_PORT:-3002}:80` | This documentation site. Activated with `--profile docs`. |
 | `chromium` | `chromedp/headless-shell:latest` | (internal `:9222`) | Chrome DevTools Protocol backend for HTTP screenshots. Memory: `CHROMIUM_MEMORY_LIMIT` (default `1g`). |
 
 ## PgBouncer connection pool
@@ -159,7 +159,12 @@ services:
 `COPY`s prebuilt binaries from `service-api/bin/`. `make dev` (in
 `service-env/` or the repo root) runs `make -C service-api build-linux`
 before `docker compose … --build`. Building those images without that
-step fails when `bin/` is empty. Host requirement: Go 1.25+.
+step fails when `bin/` is empty. Host requirement: Go 1.27+.
+
+`service-frontend` and `uv-documentation` build inside Docker on
+`node:24-alpine` — no Node.js on the host. Override the build base
+images with `NODE_IMAGE` / `NGINX_IMAGE` in `.env` (see
+[Environment reference](/deployment/env-reference)).
 
 Activated by default through `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`
 in `.env.example`. Release archives strip that line — they pull from

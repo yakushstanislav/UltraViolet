@@ -65,7 +65,10 @@ export function PivotPage() {
             <span className="cell-mono pivot-value">{value}</span>
           </p>
         </div>
-        <Link className="button button-secondary pivot-search-link" to={searchHref}>
+        <Link
+          className="button button-secondary pivot-search-link"
+          to={searchHref}
+        >
           <Search aria-hidden size={16} />
           {t('pivot.openInSearch')}
         </Link>

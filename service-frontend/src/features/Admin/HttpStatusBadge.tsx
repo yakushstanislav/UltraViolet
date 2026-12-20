@@ -32,7 +32,10 @@ export function HttpStatusBadge({ code }: HttpStatusBadgeProps) {
   const family = familyFor(code);
 
   return (
-    <span className={`status http-status http-status-${family}`} title={String(code)}>
+    <span
+      className={`status http-status http-status-${family}`}
+      title={String(code)}
+    >
       {iconFor(family)}
       {code}
     </span>

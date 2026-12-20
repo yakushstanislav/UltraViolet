@@ -28,7 +28,6 @@ import type {
 
 import { DashboardHostGlobeOverlay } from './DashboardHostGlobeOverlay';
 
-
 const tileSoft =
   'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
 const tileNight =
@@ -153,7 +152,8 @@ export function DashboardHostMap({
   );
 
   const mapEmptyKind = useMemo(
-    () => resolveDashboardMapEmptyKind(loading, error, countries, plotted, points),
+    () =>
+      resolveDashboardMapEmptyKind(loading, error, countries, plotted, points),
     [loading, error, countries, plotted, points]
   );
 
@@ -265,12 +265,15 @@ export function DashboardHostMap({
                 eventHandlers={{
                   click: () => {
                     navigate(
-                      `/search?country=${encodeURIComponent(row.country_code)}`,
+                      `/search?country=${encodeURIComponent(row.country_code)}`
                     );
                   },
                 }}
                 key={row.country_code}
-                pathOptions={{ ...markerPathOptions, className: 'dashboard-map-marker-clickable' }}
+                pathOptions={{
+                  ...markerPathOptions,
+                  className: 'dashboard-map-marker-clickable',
+                }}
                 radius={row.radius}
               >
                 <LeafletTooltip

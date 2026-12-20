@@ -173,7 +173,7 @@ type StatusStrip = {
 
 function deriveStatusStrip(
   data: DashboardStats | null,
-  translate: TFunction,
+  translate: TFunction
 ): StatusStrip | null {
   if (!data) {
     return null;
@@ -189,7 +189,7 @@ function deriveStatusStrip(
     issues.push(
       translate('dashboard.statusAlertsActive', {
         count: alertsActive,
-      }),
+      })
     );
     cta = {
       to: '/alerts',
@@ -199,7 +199,7 @@ function deriveStatusStrip(
 
   if (scansFaulted > 0) {
     issues.push(
-      translate('dashboard.statusScansFaulted', { count: scansFaulted }),
+      translate('dashboard.statusScansFaulted', { count: scansFaulted })
     );
     if (cta === null) {
       cta = {
@@ -220,9 +220,7 @@ function deriveStatusStrip(
   return null;
 }
 
-function computeScansAnomaly(
-  data: DashboardStats | null,
-): KpiAnomaly | null {
+function computeScansAnomaly(data: DashboardStats | null): KpiAnomaly | null {
   if (!data) {
     return null;
   }
@@ -417,10 +415,7 @@ function DashboardTimeRange({ value, onChange }: DashboardTimeRangeProps) {
   };
 
   return (
-    <div
-      aria-label={t('dashboard.rangeAria')}
-      className="dashboard-time-range"
-    >
+    <div aria-label={t('dashboard.rangeAria')} className="dashboard-time-range">
       {RANGE_VALUES.map((option) => {
         const active = option === value;
 
@@ -456,7 +451,7 @@ export function DashboardPage() {
   const queueStats = useMemo(() => makeQueueStats(t), [t]);
 
   const [range, setRange] = useState<DashboardTrendsRange>(() =>
-    readStoredRange(),
+    readStoredRange()
   );
 
   const handleRangeChange = useCallback((next: DashboardTrendsRange) => {
@@ -693,10 +688,7 @@ export function DashboardPage() {
     t
   );
 
-  const statusStrip = useMemo(
-    () => deriveStatusStrip(data, t),
-    [data, t],
-  );
+  const statusStrip = useMemo(() => deriveStatusStrip(data, t), [data, t]);
 
   const scansAnomaly = useMemo(() => computeScansAnomaly(data), [data]);
 
@@ -712,7 +704,7 @@ export function DashboardPage() {
       | 'cve_critical'
       | 'change_events_7d_new'
       | 'change_events_7d_disappeared'
-      | 'change_events_7d_changed',
+      | 'change_events_7d_changed'
   ): boolean => {
     if (!data || !previousData) {
       return false;
@@ -726,7 +718,12 @@ export function DashboardPage() {
       return null;
     }
 
-    const chips: { key: string; icon: LucideIcon; value: number; label: string }[] = [
+    const chips: {
+      key: string;
+      icon: LucideIcon;
+      value: number;
+      label: string;
+    }[] = [
       {
         key: 'hosts',
         icon: Database,
@@ -753,9 +750,7 @@ export function DashboardPage() {
     return chips;
   }, [data, countriesCount, t]);
 
-  const lastScanFreshness = useMemo<
-    'fresh' | 'recent' | 'stale' | null
-  >(() => {
+  const lastScanFreshness = useMemo<'fresh' | 'recent' | 'stale' | null>(() => {
     if (!data?.last_scan_finished_at) {
       return null;
     }
@@ -835,10 +830,7 @@ export function DashboardPage() {
               {scopeChips.map((chip, idx) => (
                 <span className="dashboard-header-stat" key={chip.key}>
                   {idx > 0 && (
-                    <span
-                      aria-hidden
-                      className="dashboard-header-stat-sep"
-                    />
+                    <span aria-hidden className="dashboard-header-stat-sep" />
                   )}
                   <chip.icon
                     aria-hidden

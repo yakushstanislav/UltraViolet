@@ -20,6 +20,9 @@ import (
 
 var sq = squirrel.StatementBuilder.PlaceholderFormat(squirrel.Dollar)
 
+// colCapturedAt is the timestamp the history queries window and prune on.
+const colCapturedAt = "captured_at"
+
 // ErrNotFound is returned when a snapshot lookup misses.
 var ErrNotFound = pgkit.ErrNoRows
 
@@ -89,7 +92,7 @@ func (p *PostgreSQL) AppendHost(ctx context.Context, snapshot HostSnapshot) erro
 	}
 
 	query, args, err := sq.Insert("uv_host_risk_snapshot").
-		Columns("host_id", "captured_at", "score", "probability", "impact", "confidence", "risk_factors").
+		Columns("host_id", colCapturedAt, "score", "probability", "impact", "confidence", "risk_factors").
 		Values(
 			snapshot.HostID,
 			snapshot.CapturedAt,
@@ -124,7 +127,7 @@ func (p *PostgreSQL) AppendService(ctx context.Context, snapshot ServiceSnapshot
 	}
 
 	query, args, err := sq.Insert("uv_service_risk_snapshot").
-		Columns("service_id", "captured_at", "score", "probability", "confidence", "risk_factors").
+		Columns("service_id", colCapturedAt, "score", "probability", "confidence", "risk_factors").
 		Values(
 			snapshot.ServiceID,
 			snapshot.CapturedAt,
@@ -149,7 +152,7 @@ func (p *PostgreSQL) AppendService(ctx context.Context, snapshot ServiceSnapshot
 // LatestHost returns the most-recent snapshot for the host.
 func (p *PostgreSQL) LatestHost(ctx context.Context, hostID uint64) (HostSnapshot, error) {
 	query, args, err := sq.Select(
-		"host_id", "captured_at", "score", "probability", "impact", "confidence", "risk_factors",
+		"host_id", colCapturedAt, "score", "probability", "impact", "confidence", "risk_factors",
 	).
 		From("uv_host_risk_snapshot").
 		Where(squirrel.Eq{"host_id": hostID}).
@@ -188,17 +191,17 @@ func (p *PostgreSQL) ListHost(ctx context.Context, hostID uint64, since, until t
 	}
 
 	builder := sq.Select(
-		"host_id", "captured_at", "score", "probability", "impact", "confidence", "risk_factors",
+		"host_id", colCapturedAt, "score", "probability", "impact", "confidence", "risk_factors",
 	).
 		From("uv_host_risk_snapshot").
 		Where(squirrel.Eq{"host_id": hostID})
 
 	if !since.IsZero() {
-		builder = builder.Where(squirrel.GtOrEq{"captured_at": since})
+		builder = builder.Where(squirrel.GtOrEq{colCapturedAt: since})
 	}
 
 	if !until.IsZero() {
-		builder = builder.Where(squirrel.LtOrEq{"captured_at": until})
+		builder = builder.Where(squirrel.LtOrEq{colCapturedAt: until})
 	}
 
 	builder = builder.OrderBy("captured_at ASC").Limit(limit)
@@ -250,7 +253,7 @@ func (p *PostgreSQL) PruneOlderThan(ctx context.Context, cutoff time.Time) (int6
 	}
 
 	hostSQL, hostArgs, err := sq.Delete("uv_host_risk_snapshot").
-		Where(squirrel.Lt{"captured_at": cutoff}).
+		Where(squirrel.Lt{colCapturedAt: cutoff}).
 		ToSql()
 	if err != nil {
 		return 0, fmt.Errorf("can't build prune host snapshots query: %w", err)
@@ -262,7 +265,7 @@ func (p *PostgreSQL) PruneOlderThan(ctx context.Context, cutoff time.Time) (int6
 	}
 
 	serviceSQL, serviceArgs, err := sq.Delete("uv_service_risk_snapshot").
-		Where(squirrel.Lt{"captured_at": cutoff}).
+		Where(squirrel.Lt{colCapturedAt: cutoff}).
 		ToSql()
 	if err != nil {
 		return hostTag.RowsAffected(), fmt.Errorf("can't build prune service snapshots query: %w", err)

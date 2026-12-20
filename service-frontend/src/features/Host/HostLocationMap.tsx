@@ -7,7 +7,6 @@ import { resolveCountryCentroid } from '@helpers/dashboardMapCoords';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { Host } from '@/types/api';
 
-
 const tileSoft =
   'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
 const tileNight =

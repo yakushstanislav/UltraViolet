@@ -372,7 +372,10 @@ export function portExprListsEqual(
     if (ai === undefined || bi === undefined) {
       return false;
     }
-    if (Number(ai.from) !== Number(bi.from) || Number(ai.to) !== Number(bi.to)) {
+    if (
+      Number(ai.from) !== Number(bi.from) ||
+      Number(ai.to) !== Number(bi.to)
+    ) {
       return false;
     }
   }

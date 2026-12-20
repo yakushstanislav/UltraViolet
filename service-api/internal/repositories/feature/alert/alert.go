@@ -17,6 +17,9 @@ import (
 
 var sq = squirrel.StatementBuilder.PlaceholderFormat(squirrel.Dollar)
 
+// colEnabled is the uv_alert_rule.enabled flag.
+const colEnabled = "enabled"
+
 // Rule is one row from uv_alert_rule.
 type Rule struct {
 	ID            uint64
@@ -74,7 +77,7 @@ func (p *PostgreSQL) CreateRule(ctx context.Context, input *Rule) (uint64, error
 	now := time.Now().UTC()
 
 	query, args, err := sq.Insert("uv_alert_rule").
-		Columns("name", "saved_search_id", "query", "channel", "destination", "cooldown_sec", "enabled", "created_at", "updated_at").
+		Columns("name", "saved_search_id", "query", "channel", "destination", "cooldown_sec", colEnabled, "created_at", "updated_at").
 		Values(input.Name, input.SavedSearchID, payload, input.Channel, input.Destination, input.CooldownSec, input.Enabled, now, now).
 		Suffix("RETURNING id").
 		ToSql()
@@ -95,7 +98,7 @@ func (p *PostgreSQL) CreateRule(ctx context.Context, input *Rule) (uint64, error
 func (p *PostgreSQL) GetRules(ctx context.Context, limit, offset uint64) ([]*Rule, uint64, error) {
 	countSQL, countArgs, err := sq.Select("COUNT(*)").
 		From("uv_alert_rule").
-		Where(squirrel.Eq{"enabled": true}).
+		Where(squirrel.Eq{colEnabled: true}).
 		ToSql()
 	if err != nil {
 		return nil, 0, fmt.Errorf("can't build count alert rules query: %w", err)
@@ -110,10 +113,10 @@ func (p *PostgreSQL) GetRules(ctx context.Context, limit, offset uint64) ([]*Rul
 
 	query, args, err := sq.Select(
 		"id", "name", "saved_search_id", "query", "channel", "destination",
-		"cooldown_sec", "enabled", "last_fired_at", "created_at", "updated_at",
+		"cooldown_sec", colEnabled, "last_fired_at", "created_at", "updated_at",
 	).
 		From("uv_alert_rule").
-		Where(squirrel.Eq{"enabled": true}).
+		Where(squirrel.Eq{colEnabled: true}).
 		OrderBy("id").
 		Limit(limit).
 		Offset(offset).
@@ -164,7 +167,7 @@ func (p *PostgreSQL) GetRules(ctx context.Context, limit, offset uint64) ([]*Rul
 func (p *PostgreSQL) CountActiveRules(ctx context.Context) (uint64, error) {
 	query, args, err := sq.Select("COUNT(*)").
 		From("uv_alert_rule").
-		Where(squirrel.Eq{"enabled": true}).
+		Where(squirrel.Eq{colEnabled: true}).
 		ToSql()
 	if err != nil {
 		return 0, fmt.Errorf("can't build count active alert rules query: %w", err)
@@ -214,7 +217,7 @@ func (p *PostgreSQL) GetAllRules(ctx context.Context, limit, offset uint64) ([]*
 
 	query, args, err := sq.Select(
 		"id", "name", "saved_search_id", "query", "channel", "destination",
-		"cooldown_sec", "enabled", "last_fired_at", "created_at", "updated_at",
+		"cooldown_sec", colEnabled, "last_fired_at", "created_at", "updated_at",
 	).
 		From("uv_alert_rule").
 		OrderBy("id DESC").
@@ -288,7 +291,7 @@ func (p *PostgreSQL) DeleteRule(ctx context.Context, id uint64) error {
 // the toggle succeeded against thin air.
 func (p *PostgreSQL) SetRuleEnabled(ctx context.Context, id uint64, enabled bool) error {
 	query, args, err := sq.Update("uv_alert_rule").
-		Set("enabled", enabled).
+		Set(colEnabled, enabled).
 		Set("updated_at", time.Now().UTC()).
 		Where(squirrel.Eq{"id": id}).
 		ToSql()

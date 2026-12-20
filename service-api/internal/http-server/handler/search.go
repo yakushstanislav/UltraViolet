@@ -11,6 +11,9 @@ import (
 
 const searchCSVMaxLimit uint64 = 10000
 
+// searchCSVColStatusCode is the HTTP status column of the CSV export.
+const searchCSVColStatusCode = "status_code"
+
 func (h *Router) searchHandler(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	requestLogger := logger.UnpackContext(ctx)
@@ -55,7 +58,7 @@ func (h *Router) searchExportCSV(w http.ResponseWriter, r *http.Request) {
 
 	header := []string{
 		"service_id", "host_id", "ip", "port", "transport", "protocol",
-		"country_code", "asn", "status_code", "server", "title", "risk_score",
+		"country_code", "asn", searchCSVColStatusCode, "server", "title", "risk_score",
 	}
 
 	if err := writer.Write(header); err != nil {

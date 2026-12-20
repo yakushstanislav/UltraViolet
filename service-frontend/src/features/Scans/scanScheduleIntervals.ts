@@ -8,11 +8,13 @@ export const SCAN_SCHEDULE_INTERVAL_OPTIONS = [
   { seconds: 86400, labelKey: 'scanSchedules.interval24h' },
 ] as const;
 
-export const SCAN_SCHEDULE_INTERVAL_SECONDS = SCAN_SCHEDULE_INTERVAL_OPTIONS.map(
-  (opt) => opt.seconds
-);
+export const SCAN_SCHEDULE_INTERVAL_SECONDS =
+  SCAN_SCHEDULE_INTERVAL_OPTIONS.map((opt) => opt.seconds);
 
-export function formatScanScheduleInterval(seconds: number, t: TFunction): string {
+export function formatScanScheduleInterval(
+  seconds: number,
+  t: TFunction
+): string {
   const match = SCAN_SCHEDULE_INTERVAL_OPTIONS.find(
     (opt) => opt.seconds === seconds
   );
@@ -29,5 +31,7 @@ export function formatScanScheduleInterval(seconds: number, t: TFunction): strin
     return t('scanSchedules.intervalMinutes', { count: seconds / 60 });
   }
 
-  return t('scanSchedules.intervalMinutes', { count: Math.round(seconds / 60) });
+  return t('scanSchedules.intervalMinutes', {
+    count: Math.round(seconds / 60),
+  });
 }

@@ -42,7 +42,7 @@ func init() {
 			return false
 		}
 
-		for i := 0; i < 2; i++ {
+		for i := range 2 {
 			c := s[i]
 			if c < 'A' || c > 'Z' {
 				return false

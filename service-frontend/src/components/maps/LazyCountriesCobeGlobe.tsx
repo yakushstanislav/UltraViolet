@@ -16,7 +16,11 @@ function CountriesCobeGlobeFallback({ className }: Pick<Props, 'className'>) {
   return (
     <div
       aria-busy="true"
-      className={['countries-cobe-globe-wrap', className, 'dashboard-map-skeleton']
+      className={[
+        'countries-cobe-globe-wrap',
+        className,
+        'dashboard-map-skeleton',
+      ]
         .filter(Boolean)
         .join(' ')}
     />
@@ -25,7 +29,9 @@ function CountriesCobeGlobeFallback({ className }: Pick<Props, 'className'>) {
 
 export function LazyCountriesCobeGlobe(props: Props) {
   return (
-    <Suspense fallback={<CountriesCobeGlobeFallback className={props.className} />}>
+    <Suspense
+      fallback={<CountriesCobeGlobeFallback className={props.className} />}
+    >
       <CountriesCobeGlobeLazy {...props} />
     </Suspense>
   );

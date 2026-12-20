@@ -32,10 +32,7 @@ export function ResourceChip({ value }: ResourceChipProps) {
     : 'other';
 
   return (
-    <span
-      className={`resource-chip resource-chip-${variant}`}
-      title={value}
-    >
+    <span className={`resource-chip resource-chip-${variant}`} title={value}>
       <span className="resource-chip-prefix">{prefix}</span>
       <span className="resource-chip-value cell-mono">{rest}</span>
     </span>

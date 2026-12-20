@@ -9,8 +9,16 @@ import (
 )
 
 const (
-	cmdGetStreamURI   = "get_stream_uri"
-	cmdGetSnapshotURI = "get_snapshot_uri"
+	cmdGetStreamURI                = "get_stream_uri"
+	cmdGetSnapshotURI              = "get_snapshot_uri"
+	cmdGetMediaProfiles            = "get_media_profiles"
+	cmdGetVideoSources             = "get_video_sources"
+	cmdGetMediaServiceCapabilities = "get_media_service_capabilities"
+	cmdGetImagingSettings          = "get_imaging_settings"
+	cmdGetImagingOptions           = "get_imaging_options"
+	cmdGetPTZConfigurations        = "get_ptz_configurations"
+	cmdGetPTZNodes                 = "get_ptz_nodes"
+	cmdGetPTZStatus                = "get_ptz_status"
 )
 
 const (
@@ -57,22 +65,22 @@ var deviceSoapActions = map[string]string{
 }
 
 var mediaSoapActions = map[string]string{
-	"get_media_profiles":             "http://www.onvif.org/ver10/media/wsdl/GetProfiles",
-	cmdGetStreamURI:                  "http://www.onvif.org/ver10/media/wsdl/GetStreamUri",
-	"get_video_sources":              "http://www.onvif.org/ver10/media/wsdl/GetVideoSources",
-	cmdGetSnapshotURI:                "http://www.onvif.org/ver10/media/wsdl/GetSnapshotUri",
-	"get_media_service_capabilities": "http://www.onvif.org/ver10/media/wsdl/GetServiceCapabilities",
+	cmdGetMediaProfiles:            "http://www.onvif.org/ver10/media/wsdl/GetProfiles",
+	cmdGetStreamURI:                "http://www.onvif.org/ver10/media/wsdl/GetStreamUri",
+	cmdGetVideoSources:             "http://www.onvif.org/ver10/media/wsdl/GetVideoSources",
+	cmdGetSnapshotURI:              "http://www.onvif.org/ver10/media/wsdl/GetSnapshotUri",
+	cmdGetMediaServiceCapabilities: "http://www.onvif.org/ver10/media/wsdl/GetServiceCapabilities",
 }
 
 var imagingSoapActions = map[string]string{
-	"get_imaging_settings": "http://www.onvif.org/ver20/imaging/wsdl/GetImagingSettings",
-	"get_imaging_options":  "http://www.onvif.org/ver20/imaging/wsdl/GetOptions",
+	cmdGetImagingSettings: "http://www.onvif.org/ver20/imaging/wsdl/GetImagingSettings",
+	cmdGetImagingOptions:  "http://www.onvif.org/ver20/imaging/wsdl/GetOptions",
 }
 
 var ptzSoapActions = map[string]string{
-	"get_ptz_configurations": "http://www.onvif.org/ver20/ptz/wsdl/GetConfigurations",
-	"get_ptz_nodes":          "http://www.onvif.org/ver20/ptz/wsdl/GetNodes",
-	"get_ptz_status":         "http://www.onvif.org/ver20/ptz/wsdl/GetStatus",
+	cmdGetPTZConfigurations: "http://www.onvif.org/ver20/ptz/wsdl/GetConfigurations",
+	cmdGetPTZNodes:          "http://www.onvif.org/ver20/ptz/wsdl/GetNodes",
+	cmdGetPTZStatus:         "http://www.onvif.org/ver20/ptz/wsdl/GetStatus",
 }
 
 // EnvelopeInput carries tokens required by specific ONVIF command presets.
@@ -85,8 +93,8 @@ type EnvelopeInput struct {
 // IsMediaCommand reports whether command targets the ONVIF Media Service.
 func IsMediaCommand(command string) bool {
 	switch command {
-	case "get_media_profiles", cmdGetStreamURI, "get_video_sources",
-		cmdGetSnapshotURI, "get_media_service_capabilities":
+	case cmdGetMediaProfiles, cmdGetStreamURI, cmdGetVideoSources,
+		cmdGetSnapshotURI, cmdGetMediaServiceCapabilities:
 		return true
 	default:
 		return false
@@ -96,7 +104,7 @@ func IsMediaCommand(command string) bool {
 // IsImagingCommand reports whether command targets the ONVIF Imaging Service.
 func IsImagingCommand(command string) bool {
 	switch command {
-	case "get_imaging_settings", "get_imaging_options":
+	case cmdGetImagingSettings, cmdGetImagingOptions:
 		return true
 	default:
 		return false
@@ -106,7 +114,7 @@ func IsImagingCommand(command string) bool {
 // IsPTZCommand reports whether command targets the ONVIF PTZ Service.
 func IsPTZCommand(command string) bool {
 	switch command {
-	case "get_ptz_configurations", "get_ptz_nodes", "get_ptz_status":
+	case cmdGetPTZConfigurations, cmdGetPTZNodes, cmdGetPTZStatus:
 		return true
 	default:
 		return false
@@ -164,11 +172,11 @@ func buildMediaEnvelope(in EnvelopeInput) (string, error) {
 	var inner string
 
 	switch in.Command {
-	case "get_media_profiles":
+	case cmdGetMediaProfiles:
 		inner = `<trt:GetProfiles/>`
-	case "get_video_sources":
+	case cmdGetVideoSources:
 		inner = `<trt:GetVideoSources/>`
-	case "get_media_service_capabilities":
+	case cmdGetMediaServiceCapabilities:
 		inner = `<trt:GetServiceCapabilities/>`
 	case cmdGetStreamURI, cmdGetSnapshotURI:
 		if in.ProfileToken == "" {
@@ -224,9 +232,9 @@ func buildImagingEnvelope(in EnvelopeInput) (string, error) {
 	var inner string
 
 	switch in.Command {
-	case "get_imaging_settings":
+	case cmdGetImagingSettings:
 		inner = `<timg:GetImagingSettings><timg:VideoSourceToken>` + tok + `</timg:VideoSourceToken></timg:GetImagingSettings>`
-	case "get_imaging_options":
+	case cmdGetImagingOptions:
 		inner = `<timg:GetOptions><timg:VideoSourceToken>` + tok + `</timg:VideoSourceToken></timg:GetOptions>`
 	default:
 		return "", errors.New("unknown onvif imaging command: " + in.Command)
@@ -245,11 +253,11 @@ func buildPTZEnvelope(in EnvelopeInput) (string, error) {
 	var inner string
 
 	switch in.Command {
-	case "get_ptz_configurations":
+	case cmdGetPTZConfigurations:
 		inner = `<tptz:GetConfigurations/>`
-	case "get_ptz_nodes":
+	case cmdGetPTZNodes:
 		inner = `<tptz:GetNodes/>`
-	case "get_ptz_status":
+	case cmdGetPTZStatus:
 		if in.ProfileToken == "" {
 			return "", errors.New("profile token is required for get_ptz_status")
 		}

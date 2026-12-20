@@ -17,6 +17,9 @@ import (
 	"time"
 )
 
+// rtspScheme is the only source scheme the snapshot capture accepts.
+const rtspScheme = "rtsp"
+
 // ErrTimeout is returned when the capture hits the wall-clock deadline.
 var ErrTimeout = errors.New("rtsp snapshot timed out")
 
@@ -94,7 +97,7 @@ func BuildURL(ip netip.Addr, port uint16, path, user, password string) (*url.URL
 	host := net.JoinHostPort(ip.String(), strconv.FormatUint(uint64(port), 10))
 
 	u := &url.URL{
-		Scheme:   "rtsp",
+		Scheme:   rtspScheme,
 		Host:     host,
 		Path:     pathPart,
 		RawQuery: rawQuery,
@@ -122,7 +125,7 @@ func CaptureJPEG(ctx context.Context, cfg Config, source *url.URL, rtspTransport
 		return nil, errors.New("source url is nil")
 	}
 
-	if source.Scheme != "rtsp" {
+	if source.Scheme != rtspScheme {
 		return nil, errors.New("source must use rtsp scheme")
 	}
 

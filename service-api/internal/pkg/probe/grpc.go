@@ -10,8 +10,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	"golang.org/x/net/http2"
 )
 
 const (
@@ -123,20 +121,24 @@ func probeGRPCEndpoint(ctx context.Context, client *http.Client, scheme, addr, u
 // TLS) or h2 over TLS. The TLS variant skips verification, matching the
 // rest of the probe package.
 func newGRPCClient(timeout time.Duration, useTLS bool) *http.Client {
-	if !useTLS {
-		transport := &http2.Transport{
-			AllowHTTP: true,
-			DialTLSContext: func(ctx context.Context, network, addr string, _ *tls.Config) (net.Conn, error) {
-				dialer := &net.Dialer{Timeout: timeout}
+	protocols := &http.Protocols{}
+	protocols.SetHTTP2(true)
 
-				return dialer.DialContext(ctx, network, addr)
-			},
+	if !useTLS {
+		// Unencrypted HTTP/2 serves http:// URLs only while HTTP/1 is absent from
+		// the set, so the client never falls back to HTTP/1.1.
+		protocols.SetUnencryptedHTTP2(true)
+
+		transport := &http.Transport{
+			Protocols:   protocols,
+			DialContext: (&net.Dialer{Timeout: timeout}).DialContext,
 		}
 
 		return &http.Client{Transport: transport, Timeout: timeout}
 	}
 
-	transport := &http2.Transport{
+	transport := &http.Transport{
+		Protocols: protocols,
 		TLSClientConfig: &tls.Config{
 			InsecureSkipVerify: true, //nolint:gosec // scanner probes arbitrary hosts
 			NextProtos:         []string{"h2"},

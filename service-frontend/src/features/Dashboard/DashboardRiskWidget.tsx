@@ -25,7 +25,9 @@ const BUCKET_COLORS: Record<string, string> = {
 };
 
 function bucketColor(bucket: string): string {
-  return BUCKET_COLORS[bucket] ?? BUCKET_COLORS[bucket.toLowerCase()] ?? '#64748b';
+  return (
+    BUCKET_COLORS[bucket] ?? BUCKET_COLORS[bucket.toLowerCase()] ?? '#64748b'
+  );
 }
 
 export function DashboardRiskWidget() {
@@ -96,10 +98,7 @@ export function DashboardRiskWidget() {
               const color = bucketColor(bucket.bucket);
 
               return (
-                <li
-                  className="dashboard-risk-legend-item"
-                  key={bucket.bucket}
-                >
+                <li className="dashboard-risk-legend-item" key={bucket.bucket}>
                   <span
                     aria-hidden
                     className="dashboard-risk-legend-dot"
@@ -126,7 +125,7 @@ export function DashboardRiskWidget() {
                 </p>
               ) : (
                 <ul className="dashboard-risk-list">
-                    {services.map((row) => {
+                  {services.map((row) => {
                     const ip = hostIPLiteral(row.host_ip) ?? row.host_ip;
 
                     return (

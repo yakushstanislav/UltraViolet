@@ -38,9 +38,7 @@ export function buildSearchParamsFromForm(
       ? Number(portFromRaw)
       : undefined;
   const portTo =
-    portToRaw !== '' && /^\d+$/.test(portToRaw)
-      ? Number(portToRaw)
-      : undefined;
+    portToRaw !== '' && /^\d+$/.test(portToRaw) ? Number(portToRaw) : undefined;
   const riskScoreMin =
     riskScoreMinRaw !== '' && /^\d+$/.test(riskScoreMinRaw)
       ? Number(riskScoreMinRaw)

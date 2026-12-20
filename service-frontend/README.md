@@ -4,6 +4,8 @@ React 19 + Vite single-page application for scan management and search UI.
 
 ## Local development
 
+Requires Node.js 24 (`.nvmrc` in the repository root).
+
 ```bash
 npm ci
 npm run dev

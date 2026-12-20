@@ -89,9 +89,7 @@ function ServiceExplainContent({ serviceId }: ServiceExplainContentProps) {
     return null;
   }
 
-  const channels = (explain.channels ?? [])
-    .slice()
-    .sort((a, b) => b.p - a.p);
+  const channels = (explain.channels ?? []).slice().sort((a, b) => b.p - a.p);
   const probabilityPct = Math.round(explain.probability * 100);
   const recencyPct = Math.round(explain.recency_factor * 100);
 

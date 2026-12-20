@@ -8,8 +8,7 @@ export function scanFormValuesToScanPayload(
 ): CreateScanRequest {
   return {
     name: values.name,
-    target:
-      values.targetStrategy === 'sequential' ? values.target : undefined,
+    target: values.targetStrategy === 'sequential' ? values.target : undefined,
     scan_subnet:
       values.targetStrategy === 'sequential' ? values.scanSubnet : undefined,
     mode: values.mode,

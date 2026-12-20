@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
-export type StatTileTone = 'default' | 'success' | 'warning' | 'danger' | 'muted';
+export type StatTileTone =
+  'default' | 'success' | 'warning' | 'danger' | 'muted';
 
 type StatTileProps = {
   icon?: ReactNode;

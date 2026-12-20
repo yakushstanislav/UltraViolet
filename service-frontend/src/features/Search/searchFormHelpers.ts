@@ -67,9 +67,7 @@ export function searchFieldPlaceholderKey(key: SearchFieldKey): string {
   return `search.fields.${key}_ph`;
 }
 
-export function optionalSearchParam(
-  value: string
-): string | undefined {
+export function optionalSearchParam(value: string): string | undefined {
   return value !== '' ? value : undefined;
 }
 

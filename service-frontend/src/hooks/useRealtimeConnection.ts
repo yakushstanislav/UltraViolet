@@ -7,7 +7,7 @@ import {
 
 export function useRealtimeConnection(): RealtimeConnectionState {
   const [state, setState] = useState<RealtimeConnectionState>(
-    realtime.getConnectionState(),
+    realtime.getConnectionState()
   );
 
   useEffect(() => realtime.subscribeConnection(setState), []);

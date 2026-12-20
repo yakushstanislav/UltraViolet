@@ -53,7 +53,10 @@ export function HostRiskPanel({ ip, riskScore }: HostRiskPanelProps) {
   };
 
   return (
-    <section aria-label={t('hostPage.riskPanelAria')} className="panel host-risk-panel">
+    <section
+      aria-label={t('hostPage.riskPanelAria')}
+      className="panel host-risk-panel"
+    >
       <div className="host-risk-toolbar">
         <span aria-hidden className="host-risk-head-icon">
           <ShieldAlert size={14} />
@@ -86,7 +89,11 @@ export function HostRiskPanel({ ip, riskScore }: HostRiskPanelProps) {
             {loading ? t('common.loading') : t('hostPage.riskWhy')}
             <span aria-hidden className="host-risk-chevron-wrap">
               <ChevronDown
-                className={open ? 'host-risk-chevron host-risk-chevron-open' : 'host-risk-chevron'}
+                className={
+                  open
+                    ? 'host-risk-chevron host-risk-chevron-open'
+                    : 'host-risk-chevron'
+                }
                 size={13}
                 strokeWidth={2.25}
               />

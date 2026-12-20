@@ -49,7 +49,10 @@ export function NavMoreSheet({ open, onOpenChange, role }: NavMoreSheetProps) {
           <Dialog.Title className="nav-more-sheet-title">
             {t('shell.navMoreTitle')}
           </Dialog.Title>
-          <nav aria-label={t('shell.navMoreLabel')} className="nav-more-sheet-list">
+          <nav
+            aria-label={t('shell.navMoreLabel')}
+            className="nav-more-sheet-list"
+          >
             {moreRoutes.map(({ to, labelKey, icon: Icon }) => (
               <NavLink
                 className="nav-more-sheet-link"

@@ -8,10 +8,7 @@ import { emitUnauthorized } from './authEvents';
 import type { RealtimeEvent } from '@/types/realtime';
 
 export type RealtimeConnectionState =
-  | 'disconnected'
-  | 'connecting'
-  | 'connected'
-  | 'reconnecting';
+  'disconnected' | 'connecting' | 'connected' | 'reconnecting';
 
 type Handler = (event: RealtimeEvent) => void;
 type ConnectionListener = (state: RealtimeConnectionState) => void;
@@ -214,10 +211,7 @@ function connectInternal(): void {
 
   const url = wsURL();
 
-  if (
-    socket?.readyState === WebSocket.CONNECTING &&
-    activeConnectURL === url
-  ) {
+  if (socket?.readyState === WebSocket.CONNECTING && activeConnectURL === url) {
     setConnectionState(hadConnectedOnce ? 'reconnecting' : 'connecting');
 
     return;

@@ -88,9 +88,7 @@ export function OnvifLabProbe({
       <summary className="onvif-command-lab-summary">
         <span className="onvif-command-lab-summary-row">
           <span className="onvif-command-lab-summary-chevron" aria-hidden />
-          <span className="onvif-command-lab-badge">
-            {t('onvif.labBadge')}
-          </span>
+          <span className="onvif-command-lab-badge">{t('onvif.labBadge')}</span>
           <span className="onvif-command-lab-summary-title">
             {t('onvif.labTitle')}
           </span>

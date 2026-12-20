@@ -9,7 +9,9 @@ type HostRecommendationsPanelProps = {
   ip: string;
 };
 
-export function HostRecommendationsPanel({ ip }: HostRecommendationsPanelProps) {
+export function HostRecommendationsPanel({
+  ip,
+}: HostRecommendationsPanelProps) {
   const { t } = useTranslation();
   const [items, setItems] = useState<Recommendation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,8 +53,11 @@ export function HostRecommendationsPanel({ ip }: HostRecommendationsPanelProps) 
 
   const totalDelta = useMemo(
     () =>
-      uniqueItems.reduce((sum, row) => sum + (row.expected_delta_score ?? 0), 0),
-    [uniqueItems],
+      uniqueItems.reduce(
+        (sum, row) => sum + (row.expected_delta_score ?? 0),
+        0
+      ),
+    [uniqueItems]
   );
 
   if (loading) {

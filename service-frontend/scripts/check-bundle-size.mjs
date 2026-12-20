@@ -15,7 +15,8 @@ const assetsDir = path.resolve(__dirname, '../dist/assets');
 const INDEX_GZIP_MAX = 120_000;
 
 const indexFiles = readdirSync(assetsDir).filter(
-  (name) => name.startsWith('index-') && name.endsWith('.js') && !name.endsWith('.gz')
+  (name) =>
+    name.startsWith('index-') && name.endsWith('.js') && !name.endsWith('.gz')
 );
 
 if (indexFiles.length !== 1) {

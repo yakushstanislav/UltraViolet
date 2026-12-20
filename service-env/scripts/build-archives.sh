@@ -10,7 +10,7 @@ DIST_DIR="${REPO_ROOT}/dist"
 
 UV_REGISTRY="${UV_REGISTRY:-docker.io/styakush}"
 DOCKER_PLATFORM="${DOCKER_PLATFORM:-linux/amd64}"
-PGBOUNCER_IMAGE="${PGBOUNCER_IMAGE:-edoburu/pgbouncer:v1.25.1-p0}"
+PGBOUNCER_IMAGE="${PGBOUNCER_IMAGE:-edoburu/pgbouncer:v1.26.2-p0}"
 CHROMIUM_IMAGE="${CHROMIUM_IMAGE:-chromedp/headless-shell:latest}"
 VERSION="${VERSION:-}"
 
@@ -212,18 +212,34 @@ write_offline_archives() {
 
 	pack_archive "$offline_staging" "${DIST_DIR}/${ARCHIVE_BASE}-offline.tar.gz"
 
+	local seed="${REPO_ROOT}/service-api/deploy/seed/cve-catalog.dump"
+	local have_mmdb=0
+	if compgen -G "${ENV_DIR}/geoip/*.mmdb" >/dev/null; then
+		have_mmdb=1
+	fi
+
+	# offline-full is the offline archive plus the CVE catalog dump and the
+	# GeoIP databases. Both are built outside CI (make cve-catalog-dump,
+	# make geoip-download); without either one it would be a copy of the
+	# offline archive, so it is skipped.
+	if [[ ! -f "$seed" && "$have_mmdb" -eq 0 ]]; then
+		log "Skipping ${ARCHIVE_BASE}-offline-full.tar.gz: no service-api/deploy/seed/cve-catalog.dump and no service-env/geoip/*.mmdb"
+		rm -rf "$offline_staging"
+
+		return 0
+	fi
+
 	local full_staging="${DIST_DIR}/.staging-offline-full-${VERSION}"
 	rm -rf "$full_staging"
 	cp -a "$offline_staging" "$full_staging"
 
-	local seed="${REPO_ROOT}/service-api/deploy/seed/cve-catalog.dump"
 	if [[ -f "$seed" ]]; then
 		mkdir -p "$full_staging/catalog-seed"
 		cp "$seed" "$full_staging/catalog-seed/"
 		log "Bundled cve-catalog.dump"
 	fi
 
-	if compgen -G "${ENV_DIR}/geoip/*.mmdb" >/dev/null; then
+	if [[ "$have_mmdb" -eq 1 ]]; then
 		mkdir -p "$full_staging/geoip"
 		cp "${ENV_DIR}"/geoip/*.mmdb "$full_staging/geoip/"
 		log "Bundled geoip/*.mmdb"

@@ -107,7 +107,8 @@ bind-mount paths.
 
 ## Air-gapped installs
 
-The offline-full archive (`ultraviolet-vX.Y.Z-offline-full.tar.gz`)
+The offline-full archive (`ultraviolet-vX.Y.Z-offline-full.tar.gz`,
+built locally — see [Offline Install](/deployment/offline-install))
 includes both MMDBs in `geoip/`. `install.sh` detects them and points
 `GEOIP_*_PATH` at the unpacked directory automatically. For refreshes
 on an air-gapped host, manually copy fresh MMDBs into the same

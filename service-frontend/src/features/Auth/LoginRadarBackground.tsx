@@ -116,10 +116,13 @@ export function LoginRadarBackground() {
 
     const isDark = theme === 'dark';
     const accent = readCssColorTriplet('--accent', defaultAccentTriplet(theme));
-    const primary = readCssColorTriplet('--primary', defaultAccentTriplet(theme));
+    const primary = readCssColorTriplet(
+      '--primary',
+      defaultAccentTriplet(theme)
+    );
     const danger = readCssColorTriplet(
       '--danger',
-      isDark ? [0.984, 0.443, 0.522] : [0.863, 0.149, 0.149],
+      isDark ? [0.984, 0.443, 0.522] : [0.863, 0.149, 0.149]
     );
 
     const intensity = isDark
@@ -215,9 +218,11 @@ export function LoginRadarBackground() {
 
         // gentle slow blink to flag danger ("problem found") nodes
         if (node.hue === 'danger') {
-          const blink = cumulativeSweep === null
-            ? 0.18
-            : 0.18 + 0.18 * (0.5 + 0.5 * Math.sin(now / 900 + node.blinkPhase));
+          const blink =
+            cumulativeSweep === null
+              ? 0.18
+              : 0.18 +
+                0.18 * (0.5 + 0.5 * Math.sin(now / 900 + node.blinkPhase));
           brightness += blink;
         }
 
@@ -234,7 +239,12 @@ export function LoginRadarBackground() {
           const rev = Math.floor((cumulativeSweep - node.angle) / TWO_PI);
           if (phase < 0.12 && rev > node.lastPingRev) {
             node.lastPingRev = rev;
-            contacts.push({ x: px, y: py, born: now, color: colorFor(node.hue) });
+            contacts.push({
+              x: px,
+              y: py,
+              born: now,
+              color: colorFor(node.hue),
+            });
 
             if (contacts.length > CONTACT_MAX) {
               contacts.shift();
@@ -308,7 +318,7 @@ export function LoginRadarBackground() {
       ctx.moveTo(centerX, centerY);
       ctx.lineTo(
         centerX + Math.cos(sweepAngle) * maxRadius,
-        centerY + Math.sin(sweepAngle) * maxRadius,
+        centerY + Math.sin(sweepAngle) * maxRadius
       );
       ctx.lineWidth = 1.2;
       ctx.strokeStyle = rgba(accent, Math.min(1, intensity.beam * 0.9));
@@ -328,7 +338,7 @@ export function LoginRadarBackground() {
         0,
         centerX,
         centerY,
-        coreRadius,
+        coreRadius
       );
       glow.addColorStop(0, rgba(accent, coreAlpha));
       glow.addColorStop(0.5, rgba(accent, coreAlpha * 0.4));

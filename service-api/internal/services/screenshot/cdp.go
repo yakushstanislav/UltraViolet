@@ -12,6 +12,12 @@ import (
 	"github.com/coder/websocket"
 )
 
+// WebSocket URL schemes of the DevTools endpoint.
+const (
+	schemeWS  = "ws"
+	schemeWSS = "wss"
+)
+
 // browserVersion is the subset of /json/version we need to reach the browser
 // debugger WebSocket endpoint.
 type browserVersion struct {
@@ -50,9 +56,9 @@ func discoverBrowserWS(ctx context.Context, base string) (string, error) {
 	}
 
 	switch endpoint.Scheme {
-	case "ws":
+	case schemeWS:
 		endpoint.Scheme = "http"
-	case "wss":
+	case schemeWSS:
 		endpoint.Scheme = "https"
 	}
 
@@ -104,10 +110,10 @@ func rewriteBrowserWS(wsURL, base string) (string, error) {
 
 	switch b.Scheme {
 	case "http":
-		ws.Scheme = "ws"
+		ws.Scheme = schemeWS
 	case "https":
-		ws.Scheme = "wss"
-	case "ws", "wss":
+		ws.Scheme = schemeWSS
+	case schemeWS, schemeWSS:
 		ws.Scheme = b.Scheme
 	default:
 		return "", fmt.Errorf("unsupported chromium URL scheme %q", b.Scheme)

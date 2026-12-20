@@ -292,8 +292,9 @@ export function RiskPolicyPage() {
   const handleNormalize = () => {
     const values = form.getValues();
     const sum = WEIGHT_FIELDS.reduce(
-      (acc, f) => acc + (typeof values[f] === 'number' ? (values[f] as number) : 0),
-      0,
+      (acc, f) =>
+        acc + (typeof values[f] === 'number' ? (values[f] as number) : 0),
+      0
     );
 
     if (sum === 0) {
@@ -323,7 +324,7 @@ export function RiskPolicyPage() {
 
   const weightSum = weightValues.reduce(
     (sum, w) => sum + (typeof w === 'number' ? w : 0),
-    0,
+    0
   );
   const weightSumOk = Math.abs(weightSum - 1) < 0.001;
 
@@ -520,7 +521,7 @@ function PolicyRow({ control, spec, savedValue }: PolicyRowProps) {
   } = useController({ control, name: spec.field });
   const changed = valuesDiffer(
     typeof value === 'number' ? value : undefined,
-    savedValue,
+    savedValue
   );
 
   const numValue = typeof value === 'number' ? value : undefined;
@@ -557,7 +558,9 @@ function PolicyRow({ control, spec, savedValue }: PolicyRowProps) {
         <span className="risk-policy-row-desc">{t(spec.descKey)}</span>
       </div>
       <div className="risk-policy-row-control">
-        <div className={`risk-policy-stepper${error != null ? ' risk-policy-stepper--error' : ''}`}>
+        <div
+          className={`risk-policy-stepper${error != null ? ' risk-policy-stepper--error' : ''}`}
+        >
           <button
             aria-label={`${t(spec.labelKey)} decrease`}
             className="risk-policy-stepper-btn"

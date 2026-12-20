@@ -13,6 +13,10 @@ import (
 	"github.com/yakushstanislav/UltraViolet/service-api/internal/pkg/portscan"
 )
 
+// binaryName is how the subprocess runner names the tool and the binary looked
+// up on PATH when none is configured.
+const binaryName = "masscan"
+
 // New builds a Discoverer that executes the masscan CLI. The returned type
 // satisfies portscan.Discoverer (CIDR mode) and additionally exposes
 // DiscoverIPs for the random strategy (pre-materialised IP list).
@@ -43,7 +47,7 @@ func (d *Discoverer) Discover(ctx context.Context, cidr string, ports []uint16) 
 	}
 
 	return portscan.Subprocess{
-		Name:      "masscan",
+		Name:      binaryName,
 		Binary:    binaryOrDefault(d.cfg.Binary),
 		Args:      buildArgs(d.cfg, cidr, portSpec),
 		ParseLine: parseLine,
@@ -76,7 +80,7 @@ func (d *Discoverer) DiscoverIPs(ctx context.Context, ips []netip.Addr, ports []
 	}
 
 	stream, err := portscan.Subprocess{
-		Name:      "masscan",
+		Name:      binaryName,
 		Binary:    binaryOrDefault(d.cfg.Binary),
 		Args:      buildArgsIPList(d.cfg, path, portSpec),
 		ParseLine: parseLine,
@@ -96,7 +100,7 @@ func (d *Discoverer) DiscoverIPs(ctx context.Context, ips []netip.Addr, ports []
 
 func binaryOrDefault(bin string) string {
 	if bin == "" {
-		return "masscan"
+		return binaryName
 	}
 
 	return bin

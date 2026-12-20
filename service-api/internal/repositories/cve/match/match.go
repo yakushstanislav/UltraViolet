@@ -15,6 +15,14 @@ import (
 
 var sq = squirrel.StatementBuilder.PlaceholderFormat(squirrel.Dollar)
 
+// Severity values as stored on uv_service_cve.severity.
+const (
+	severityCritical = "CRITICAL"
+	severityHigh     = "HIGH"
+	severityMedium   = "MEDIUM"
+	severityLow      = "LOW"
+)
+
 // Match is one persisted (service, CVE) link.
 //
 // EPSSPercentile is in-memory only — it rides with the struct from the catalog
@@ -358,7 +366,7 @@ func (p *PostgreSQL) TopCVEs(ctx context.Context, limit uint64) ([]TopCVE, error
 // match equal to or above the requested severity tier.
 func (p *PostgreSQL) HostsWithSeverityAtLeast(ctx context.Context, severity string) (uint64, error) {
 	if severity == "" {
-		severity = "CRITICAL"
+		severity = severityCritical
 	}
 
 	tier := severityTier(severity)
@@ -422,13 +430,13 @@ func (p *PostgreSQL) ServiceIDsWithSeverity(ctx context.Context, severities []st
 
 func severityTier(severity string) int {
 	switch severity {
-	case "CRITICAL":
+	case severityCritical:
 		return 4
-	case "HIGH":
+	case severityHigh:
 		return 3
-	case "MEDIUM":
+	case severityMedium:
 		return 2
-	case "LOW":
+	case severityLow:
 		return 1
 	default:
 		return 0
@@ -440,13 +448,13 @@ func severityTier(severity string) int {
 func severitiesAtLeastTier(tier int) []string {
 	switch {
 	case tier >= 4:
-		return []string{"CRITICAL"}
+		return []string{severityCritical}
 	case tier == 3:
-		return []string{"CRITICAL", "HIGH"}
+		return []string{severityCritical, severityHigh}
 	case tier == 2:
-		return []string{"CRITICAL", "HIGH", "MEDIUM"}
+		return []string{severityCritical, severityHigh, severityMedium}
 	case tier == 1:
-		return []string{"CRITICAL", "HIGH", "MEDIUM", "LOW"}
+		return []string{severityCritical, severityHigh, severityMedium, severityLow}
 	default:
 		return nil
 	}

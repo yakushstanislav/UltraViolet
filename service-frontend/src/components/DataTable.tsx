@@ -100,11 +100,7 @@ export function DataTable<T extends { id: RowId }>({
               </th>
             )}
             {columns.map((col) => (
-              <th
-                className={col.className}
-                key={col.key}
-                scope="col"
-              >
+              <th className={col.className} key={col.key} scope="col">
                 {col.header}
               </th>
             ))}
