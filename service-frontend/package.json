@@ -30,7 +30,7 @@
     "dayjs": "^1.11.20",
     "i18next": "^27.2.15",
     "leaflet": "^1.9.4",
-    "lucide-react": "^0.577.0",
+    "lucide-react": "^1.94.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-force-graph-2d": "^1.29.1",
