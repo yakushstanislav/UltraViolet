@@ -1,0 +1,68 @@
+# Keeps dependencies current between manual update passes.
+# Minor and patch bumps arrive as one grouped PR per ecosystem; majors stay
+# separate so each can be reviewed and tested on its own.
+version: 2
+
+updates:
+  - package-ecosystem: gomod
+    directory: service-api
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      go-modules:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: npm
+    directory: service-frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: npm
+    directory: service-documentation-frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    groups:
+      npm-minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # Alpine is bumped by hand: the image installs distribution packages whose
+  # availability differs per release (3.25 dropped postgresql16-client), so an
+  # automatic bump would only fail at release build time.
+  - package-ecosystem: docker
+    directory: service-api/deploy
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    ignore:
+      - dependency-name: alpine
+
+  - package-ecosystem: docker
+    directory: service-frontend/deploy
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+
+  - package-ecosystem: docker
+    directory: service-documentation-frontend/deploy
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
