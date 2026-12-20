@@ -1,11 +1,14 @@
 # Override base images via build args when a registry is unreachable, e.g.:
-# NODE_IMAGE=public.ecr.aws/docker/library/node:22-alpine
-# NGINX_IMAGE=nginxinc/nginx-unprivileged:stable-alpine
+# NODE_IMAGE=public.ecr.aws/docker/library/node:24-alpine
+# NGINX_IMAGE=nginxinc/nginx-unprivileged:1.30-alpine
+#   (Docker Hub copy: frozen at nginx 1.30.6 since October 2026.)
 #
 # Both ARGs must appear before the first FROM — Docker only substitutes ARG
 # variables into FROM lines when those ARGs precede the first FROM.
-ARG NODE_IMAGE=node:22-alpine
-ARG NGINX_IMAGE=ghcr.io/nginxinc/nginx-unprivileged:stable-alpine
+ARG NODE_IMAGE=node:24-alpine
+# quay.io is where nginxinc keeps publishing nginx-unprivileged: Docker Hub stopped
+# at nginx 1.30.6 and GHCR at 1.26.3.
+ARG NGINX_IMAGE=quay.io/nginx/nginx-unprivileged:1.30-alpine
 FROM ${NODE_IMAGE} AS build
 
 WORKDIR /app

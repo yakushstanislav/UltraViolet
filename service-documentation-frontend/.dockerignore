@@ -1,0 +1,5 @@
+# Keep the build context lean: the image installs from the lockfile, and
+# `COPY . .` must not overlay the host's node_modules on top of that install.
+node_modules
+docs/.vitepress/dist
+docs/.vitepress/cache

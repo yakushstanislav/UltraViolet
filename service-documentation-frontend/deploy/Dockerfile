@@ -1,5 +1,5 @@
 
-FROM node:22-alpine AS build
+FROM node:24-alpine AS build
 
 # VitePress lastUpdated shells out to git; without it the build fails with spawn ENOENT.
 RUN apk add --no-cache git
@@ -12,7 +12,7 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-FROM nginx:1.28-alpine
+FROM nginx:1.30-alpine
 
 RUN apk upgrade --no-cache \
  && apk add --no-cache curl
