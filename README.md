@@ -1,3 +1,5 @@
+
+
 <div align="center">
 
 # UltraViolet
@@ -190,7 +192,7 @@ export AUTH_JWT_SECRET="$(cat ../service-env/secrets/auth_jwt_secret)"
 ./bin/uv-api
 ```
 
-Frontend: `cd service-frontend && npm run dev` (Vite proxies `/api` → `:8080`, `/realtime` → `:8081`).
+Frontend: `cd service-frontend && npm ci && npm run dev` (Vite proxies `/api` → `:8080`, `/realtime` → `:8081`).
 
 ### GeoIP & CVE
 
