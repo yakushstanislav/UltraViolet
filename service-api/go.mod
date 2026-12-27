@@ -14,7 +14,7 @@ require (
 	github.com/jackc/pgerrcode v0.0.0-20250907135507-afb5586c32a6
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/miekg/dns v1.1.74
-	github.com/oschwald/maxminddb-golang/v2 v2.10.0
+	github.com/oschwald/maxminddb-golang/v2 v2.10.1
 	github.com/prometheus/client_golang v1.25.0
 	github.com/quic-go/quic-go v0.67.0
 	github.com/spaolacci/murmur3 v1.1.0
